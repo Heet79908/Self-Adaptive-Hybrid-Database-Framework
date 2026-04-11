@@ -1,5 +1,5 @@
 # Hybrid Database Framework
-### CS 432 – Databases | Assignment 3
+### CS 432 – Databases
 
 An autonomous normalization and CRUD engine that ingests raw JSON records, classifies every field using schema analysis and frequency statistics, and routes data across **SQLite**, **MongoDB**, and a persistent **Buffer** — all without any hardcoded table or collection names.
 
