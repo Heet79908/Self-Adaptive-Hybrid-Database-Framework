@@ -1,0 +1,25 @@
+[SETUP] Precheck OK: metadata_store.json exists, hybrid_db.db exists, MongoDB ping successful
+[SETUP] Pre-test cleanup complete for customer_id in [888001, 888002, 888003]
+Test 1  Basic Insert                 PASS - Coordinated insert committed.
+Test 2  Read Back After Insert       PASS - Read successful.
+Test 3  No Internal Keys             PASS - No internal keys found
+Test 4  Update                       PASS - Coordinated update committed.
+Test 5  Atomicity (Mongo Fail)       PASS - result_success=False, rolled_back=True, sql_exists=False
+Test 6  Consistency (Missing Key)    PASS - Insert requires 'customer_id' in data.
+Test 7  Delete                       PASS - Coordinated delete committed.
+Test 8  Durability                   PASS - insert_success=True, read_success=True, rows=1
+[CLEANUP] Final cleanup complete for customer_id in [888001, 888002, 888003]
+================================================
+  Transaction Coordinator — Test Results
+================================================
+  Test 1  Basic Insert              PASS
+  Test 2  Read Back After Insert    PASS
+  Test 3  No Internal Keys          PASS
+  Test 4  Update                    PASS
+  Test 5  Atomicity (Mongo Fail)    PASS
+  Test 6  Consistency (Missing Key) PASS
+  Test 7  Delete                    PASS
+  Test 8  Durability                PASS
+------------------------------------------------
+  8/8 tests passed
+================================================

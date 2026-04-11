@@ -1,0 +1,312 @@
+[
+  {
+    "id": 1,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 80.40690422058105,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T15:50:01.500764"
+  },
+  {
+    "id": 2,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 122.72238731384277,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T15:50:03.032832"
+  },
+  {
+    "id": 3,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 84.80334281921387,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T15:50:03.368163"
+  },
+  {
+    "id": 4,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 93.81890296936035,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T15:50:03.710310"
+  },
+  {
+    "id": 5,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 84.1512680053711,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T15:50:04.017069"
+  },
+  {
+    "id": 6,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 83.32157135009766,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T15:50:04.349510"
+  },
+  {
+    "id": 7,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 88.75751495361328,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T15:50:04.695781"
+  },
+  {
+    "id": 8,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 105.49426078796387,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T15:50:05.062436"
+  },
+  {
+    "id": 9,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 100.03995895385742,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T15:50:05.383332"
+  },
+  {
+    "id": 10,
+    "operation": "insert",
+    "status": "FAILED",
+    "message": "Record already exists for customer_id=99999.",
+    "duration_ms": 122.27749824523926,
+    "query_payload": {
+      "data": {
+        "customer_id": 99999,
+        "name": "Alice",
+        "email": "alice@example.com"
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T15:50:07.685595"
+  },
+  {
+    "id": 11,
+    "operation": "insert",
+    "status": "FAILED",
+    "message": "Record already exists for customer_id=99999.",
+    "duration_ms": 89.45035934448242,
+    "query_payload": {
+      "data": {
+        "customer_id": 99999,
+        "name": "Alice",
+        "email": "alice@example.com"
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T15:50:08.426777"
+  },
+  {
+    "id": 12,
+    "operation": "insert",
+    "status": "FAILED",
+    "message": "Record already exists for customer_id=99999.",
+    "duration_ms": 121.70004844665527,
+    "query_payload": {
+      "data": {
+        "customer_id": 99999,
+        "name": "Alice",
+        "email": "alice@example.com"
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T15:50:08.796388"
+  },
+  {
+    "id": 13,
+    "operation": "insert",
+    "status": "FAILED",
+    "message": "Record already exists for customer_id=99999.",
+    "duration_ms": 89.63394165039062,
+    "query_payload": {
+      "data": {
+        "customer_id": 99999,
+        "name": "Alice",
+        "email": "alice@example.com"
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T15:50:08.903452"
+  },
+  {
+    "id": 14,
+    "operation": "insert",
+    "status": "FAILED",
+    "message": "Record already exists for customer_id=99999.",
+    "duration_ms": 134.71436500549316,
+    "query_payload": {
+      "data": {
+        "customer_id": 99999,
+        "name": "Alice",
+        "email": "alice@example.com"
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T15:50:09.270856"
+  },
+  {
+    "id": 15,
+    "operation": "delete",
+    "status": "SUCCESS",
+    "message": "Delete completed",
+    "duration_ms": 454.10919189453125,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-11T15:50:13.622885"
+  },
+  {
+    "id": 16,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 190.53196907043457,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T16:26:31.388245"
+  },
+  {
+    "id": 17,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 140.00964164733887,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 1235
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T16:26:58.299983"
+  },
+  {
+    "id": 18,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 143.13030242919922,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 1235
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-11T16:27:06.445808"
+  }
+]
