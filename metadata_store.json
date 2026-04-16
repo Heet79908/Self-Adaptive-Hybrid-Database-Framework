@@ -1,7 +1,7 @@
 {
   "global_key": "customer_id",
-  "registered_at": "2026-04-11T10:55:32.867506+00:00",
-  "total_records": 102,
+  "registered_at": "2026-04-16T19:21:06.285345+00:00",
+  "total_records": 290,
   "fields": {
     "customer_id": {
       "field_name": "customer_id",
@@ -14,11 +14,11 @@
       "one_to_many": null,
       "parent": null,
       "children": [],
-      "occurrence_count": 113,
+      "occurrence_count": 134,
       "total_elements": 0,
       "storage_backend": "SQL",
       "storage_detail": "SQL.customers",
-      "frequency": 1.1078
+      "frequency": 0.4621
     },
     "email": {
       "field_name": "email",
@@ -31,11 +31,11 @@
       "one_to_many": null,
       "parent": null,
       "children": [],
-      "occurrence_count": 102,
+      "occurrence_count": 100,
       "total_elements": 0,
-      "storage_backend": "SQL",
-      "storage_detail": "SQL.customers",
-      "frequency": 1.0
+      "storage_backend": "Mongo",
+      "storage_detail": "Mongo.document",
+      "frequency": 0.3448
     },
     "name": {
       "field_name": "name",
@@ -50,9 +50,9 @@
       "children": [],
       "occurrence_count": 87,
       "total_elements": 0,
-      "storage_backend": "SQL",
-      "storage_detail": "SQL.customers",
-      "frequency": 0.8529
+      "storage_backend": "Mongo",
+      "storage_detail": "Mongo.document",
+      "frequency": 0.3
     },
     "age": {
       "field_name": "age",
@@ -65,11 +65,11 @@
       "one_to_many": null,
       "parent": null,
       "children": [],
-      "occurrence_count": 89,
+      "occurrence_count": 87,
       "total_elements": 0,
-      "storage_backend": "SQL",
-      "storage_detail": "SQL.customers",
-      "frequency": 0.8725
+      "storage_backend": "Mongo",
+      "storage_detail": "Mongo.document",
+      "frequency": 0.3
     },
     "signup_date": {
       "field_name": "signup_date",
@@ -82,11 +82,11 @@
       "one_to_many": null,
       "parent": null,
       "children": [],
-      "occurrence_count": 95,
+      "occurrence_count": 91,
       "total_elements": 0,
-      "storage_backend": "SQL",
-      "storage_detail": "SQL.customers",
-      "frequency": 0.9314
+      "storage_backend": "Mongo",
+      "storage_detail": "Mongo.document",
+      "frequency": 0.3138
     },
     "phone": {
       "field_name": "phone",
@@ -99,11 +99,11 @@
       "one_to_many": null,
       "parent": null,
       "children": [],
-      "occurrence_count": 37,
+      "occurrence_count": 100,
       "total_elements": 0,
       "storage_backend": "Mongo",
       "storage_detail": "Mongo.document",
-      "frequency": 0.3627
+      "frequency": 0.3448
     },
     "nickname": {
       "field_name": "nickname",
@@ -116,11 +116,11 @@
       "one_to_many": null,
       "parent": null,
       "children": [],
-      "occurrence_count": 23,
+      "occurrence_count": 68,
       "total_elements": 0,
       "storage_backend": "Mongo",
       "storage_detail": "Mongo.document",
-      "frequency": 0.2255
+      "frequency": 0.2345
     },
     "promo_code": {
       "field_name": "promo_code",
@@ -133,11 +133,11 @@
       "one_to_many": null,
       "parent": null,
       "children": [],
-      "occurrence_count": 4,
+      "occurrence_count": 18,
       "total_elements": 0,
       "storage_backend": "Buffer",
       "storage_detail": "Buffer",
-      "frequency": 0.0392
+      "frequency": 0.0621
     },
     "beta_flag": {
       "field_name": "beta_flag",
@@ -150,11 +150,11 @@
       "one_to_many": null,
       "parent": null,
       "children": [],
-      "occurrence_count": 7,
+      "occurrence_count": 14,
       "total_elements": 0,
       "storage_backend": "Buffer",
       "storage_detail": "Buffer",
-      "frequency": 0.0686
+      "frequency": 0.0483
     },
     "orders": {
       "field_name": "orders",
@@ -188,11 +188,11 @@
       "one_to_many": null,
       "parent": "orders",
       "children": [],
-      "occurrence_count": 75,
+      "occurrence_count": 72,
       "total_elements": 0,
       "storage_backend": "SQL",
       "storage_detail": "SQL.orders",
-      "frequency": 0.7353
+      "frequency": 0.2483
     },
     "orders.amount": {
       "field_name": "orders.amount",
@@ -205,11 +205,11 @@
       "one_to_many": null,
       "parent": "orders",
       "children": [],
-      "occurrence_count": 75,
+      "occurrence_count": 72,
       "total_elements": 0,
       "storage_backend": "SQL",
       "storage_detail": "SQL.orders",
-      "frequency": 0.7353
+      "frequency": 0.2483
     },
     "orders.status": {
       "field_name": "orders.status",
@@ -222,11 +222,11 @@
       "one_to_many": null,
       "parent": "orders",
       "children": [],
-      "occurrence_count": 75,
+      "occurrence_count": 72,
       "total_elements": 0,
       "storage_backend": "SQL",
       "storage_detail": "SQL.orders",
-      "frequency": 0.7353
+      "frequency": 0.2483
     },
     "addresses": {
       "field_name": "addresses",
@@ -261,11 +261,11 @@
       "one_to_many": null,
       "parent": "addresses",
       "children": [],
-      "occurrence_count": 66,
+      "occurrence_count": 64,
       "total_elements": 0,
       "storage_backend": "SQL",
       "storage_detail": "SQL.addresses",
-      "frequency": 0.6471
+      "frequency": 0.2207
     },
     "addresses.street": {
       "field_name": "addresses.street",
@@ -278,11 +278,11 @@
       "one_to_many": null,
       "parent": "addresses",
       "children": [],
-      "occurrence_count": 66,
+      "occurrence_count": 64,
       "total_elements": 0,
       "storage_backend": "SQL",
       "storage_detail": "SQL.addresses",
-      "frequency": 0.6471
+      "frequency": 0.2207
     },
     "addresses.city": {
       "field_name": "addresses.city",
@@ -295,11 +295,11 @@
       "one_to_many": null,
       "parent": "addresses",
       "children": [],
-      "occurrence_count": 66,
+      "occurrence_count": 64,
       "total_elements": 0,
       "storage_backend": "SQL",
       "storage_detail": "SQL.addresses",
-      "frequency": 0.6471
+      "frequency": 0.2207
     },
     "addresses.country": {
       "field_name": "addresses.country",
@@ -312,11 +312,11 @@
       "one_to_many": null,
       "parent": "addresses",
       "children": [],
-      "occurrence_count": 66,
+      "occurrence_count": 64,
       "total_elements": 0,
       "storage_backend": "SQL",
       "storage_detail": "SQL.addresses",
-      "frequency": 0.6471
+      "frequency": 0.2207
     },
     "profile": {
       "field_name": "profile",
@@ -332,11 +332,11 @@
         "profile.bio",
         "profile.website"
       ],
-      "occurrence_count": 68,
+      "occurrence_count": 187,
       "total_elements": 0,
       "storage_backend": "Mongo",
       "storage_detail": "Mongo.embed",
-      "frequency": 0.6667
+      "frequency": 0.6448
     },
     "profile.bio": {
       "field_name": "profile.bio",
@@ -349,11 +349,11 @@
       "one_to_many": null,
       "parent": "profile",
       "children": [],
-      "occurrence_count": 68,
+      "occurrence_count": 187,
       "total_elements": 0,
       "storage_backend": "Mongo",
       "storage_detail": "Mongo.embed",
-      "frequency": 0.6667
+      "frequency": 0.6448
     },
     "profile.website": {
       "field_name": "profile.website",
@@ -366,11 +366,11 @@
       "one_to_many": null,
       "parent": "profile",
       "children": [],
-      "occurrence_count": 68,
+      "occurrence_count": 187,
       "total_elements": 0,
       "storage_backend": "Mongo",
       "storage_detail": "Mongo.embed",
-      "frequency": 0.6667
+      "frequency": 0.6448
     },
     "preferences": {
       "field_name": "preferences",
@@ -387,11 +387,11 @@
         "preferences.language",
         "preferences.notifications"
       ],
-      "occurrence_count": 67,
+      "occurrence_count": 197,
       "total_elements": 0,
       "storage_backend": "Mongo",
       "storage_detail": "Mongo.embed",
-      "frequency": 0.6569
+      "frequency": 0.6793
     },
     "preferences.theme": {
       "field_name": "preferences.theme",
@@ -404,11 +404,11 @@
       "one_to_many": null,
       "parent": "preferences",
       "children": [],
-      "occurrence_count": 67,
+      "occurrence_count": 197,
       "total_elements": 0,
       "storage_backend": "Mongo",
       "storage_detail": "Mongo.embed",
-      "frequency": 0.6569
+      "frequency": 0.6793
     },
     "preferences.language": {
       "field_name": "preferences.language",
@@ -421,11 +421,11 @@
       "one_to_many": null,
       "parent": "preferences",
       "children": [],
-      "occurrence_count": 67,
+      "occurrence_count": 197,
       "total_elements": 0,
       "storage_backend": "Mongo",
       "storage_detail": "Mongo.embed",
-      "frequency": 0.6569
+      "frequency": 0.6793
     },
     "preferences.notifications": {
       "field_name": "preferences.notifications",
@@ -438,11 +438,11 @@
       "one_to_many": null,
       "parent": "preferences",
       "children": [],
-      "occurrence_count": 67,
+      "occurrence_count": 197,
       "total_elements": 0,
       "storage_backend": "Mongo",
       "storage_detail": "Mongo.embed",
-      "frequency": 0.6569
+      "frequency": 0.6793
     },
     "tags": {
       "field_name": "tags",
@@ -457,12 +457,12 @@
       "children": [
         "tags.tag"
       ],
-      "occurrence_count": 63,
+      "occurrence_count": 179,
       "total_elements": 124,
       "storage_backend": "Mongo",
       "storage_detail": "Mongo.embed",
-      "frequency": 0.6176,
-      "avg_size": 1.97
+      "frequency": 0.6172,
+      "avg_size": 0.69
     },
     "tags.tag": {
       "field_name": "tags.tag",
@@ -475,11 +475,11 @@
       "one_to_many": null,
       "parent": "tags",
       "children": [],
-      "occurrence_count": 63,
+      "occurrence_count": 179,
       "total_elements": 0,
       "storage_backend": "Mongo",
       "storage_detail": "Mongo.embed",
-      "frequency": 0.6176
+      "frequency": 0.6172
     },
     "reviews": {
       "field_name": "reviews",
@@ -496,12 +496,12 @@
         "reviews.rating",
         "reviews.comment"
       ],
-      "occurrence_count": 72,
-      "total_elements": 520,
+      "occurrence_count": 0,
+      "total_elements": 529,
       "storage_backend": "Mongo",
-      "storage_detail": "Mongo.reference",
-      "frequency": 0.7059,
-      "avg_size": 7.22
+      "storage_detail": "Mongo.embed",
+      "frequency": 0.0,
+      "avg_size": 0
     },
     "reviews.product_id": {
       "field_name": "reviews.product_id",
@@ -514,11 +514,11 @@
       "one_to_many": null,
       "parent": "reviews",
       "children": [],
-      "occurrence_count": 72,
+      "occurrence_count": 0,
       "total_elements": 0,
       "storage_backend": "Mongo",
-      "storage_detail": "Mongo.reference",
-      "frequency": 0.7059
+      "storage_detail": "Mongo.embed",
+      "frequency": 0.0
     },
     "reviews.rating": {
       "field_name": "reviews.rating",
@@ -531,11 +531,11 @@
       "one_to_many": null,
       "parent": "reviews",
       "children": [],
-      "occurrence_count": 72,
+      "occurrence_count": 0,
       "total_elements": 0,
       "storage_backend": "Mongo",
-      "storage_detail": "Mongo.reference",
-      "frequency": 0.7059
+      "storage_detail": "Mongo.embed",
+      "frequency": 0.0
     },
     "reviews.comment": {
       "field_name": "reviews.comment",
@@ -548,11 +548,11 @@
       "one_to_many": null,
       "parent": "reviews",
       "children": [],
-      "occurrence_count": 72,
+      "occurrence_count": 0,
       "total_elements": 0,
       "storage_backend": "Mongo",
-      "storage_detail": "Mongo.reference",
-      "frequency": 0.7059
+      "storage_detail": "Mongo.embed",
+      "frequency": 0.0
     },
     "support_tickets": {
       "field_name": "support_tickets",
@@ -569,12 +569,12 @@
         "support_tickets.issue",
         "support_tickets.resolved"
       ],
-      "occurrence_count": 56,
+      "occurrence_count": 0,
       "total_elements": 400,
       "storage_backend": "Mongo",
-      "storage_detail": "Mongo.reference",
-      "frequency": 0.549,
-      "avg_size": 7.14
+      "storage_detail": "Mongo.embed",
+      "frequency": 0.0,
+      "avg_size": 0
     },
     "support_tickets.ticket_id": {
       "field_name": "support_tickets.ticket_id",
@@ -587,11 +587,11 @@
       "one_to_many": null,
       "parent": "support_tickets",
       "children": [],
-      "occurrence_count": 56,
+      "occurrence_count": 0,
       "total_elements": 0,
       "storage_backend": "Mongo",
-      "storage_detail": "Mongo.reference",
-      "frequency": 0.549
+      "storage_detail": "Mongo.embed",
+      "frequency": 0.0
     },
     "support_tickets.issue": {
       "field_name": "support_tickets.issue",
@@ -604,11 +604,11 @@
       "one_to_many": null,
       "parent": "support_tickets",
       "children": [],
-      "occurrence_count": 56,
+      "occurrence_count": 0,
       "total_elements": 0,
       "storage_backend": "Mongo",
-      "storage_detail": "Mongo.reference",
-      "frequency": 0.549
+      "storage_detail": "Mongo.embed",
+      "frequency": 0.0
     },
     "support_tickets.resolved": {
       "field_name": "support_tickets.resolved",
@@ -621,36 +621,23 @@
       "one_to_many": null,
       "parent": "support_tickets",
       "children": [],
-      "occurrence_count": 56,
+      "occurrence_count": 0,
       "total_elements": 0,
       "storage_backend": "Mongo",
-      "storage_detail": "Mongo.reference",
-      "frequency": 0.549
+      "storage_detail": "Mongo.embed",
+      "frequency": 0.0
     }
   },
   "key_management": {
     "SQL": {
       "customers": {
         "columns": [
-          "customer_id",
-          "email",
-          "name",
-          "age",
-          "signup_date"
+          "customer_id"
         ],
         "primary_key": "customer_id",
         "foreign_key": null,
         "surrogate": false,
-        "indexes": [
-          {
-            "column": "email",
-            "unique": true
-          },
-          {
-            "column": "name",
-            "unique": true
-          }
-        ]
+        "indexes": []
       },
       "orders": {
         "columns": [
@@ -702,6 +689,10 @@
     },
     "Mongo": {
       "embed": [
+        "email",
+        "name",
+        "age",
+        "signup_date",
         "phone",
         "nickname",
         "profile",
@@ -712,9 +703,7 @@
         "preferences.language",
         "preferences.notifications",
         "tags",
-        "tags.tag"
-      ],
-      "reference": [
+        "tags.tag",
         "reviews",
         "reviews.product_id",
         "reviews.rating",
@@ -723,7 +712,8 @@
         "support_tickets.ticket_id",
         "support_tickets.issue",
         "support_tickets.resolved"
-      ]
+      ],
+      "reference": []
     },
     "Buffer": [
       "promo_code",

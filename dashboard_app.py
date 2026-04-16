@@ -1,9 +1,12 @@
 ﻿import json
 import os
+import time
+import uuid
 from types import SimpleNamespace
 from typing import Any
 
-from flask import Flask, redirect, render_template, request, Response
+from flask import Flask, g, make_response, redirect, render_template, request, Response
+from flask_socketio import SocketIO
 from jinja2 import DictLoader
 
 from reliability_test_runner import (
@@ -55,10 +58,32 @@ SCHEMA_WARNING_TEXT = (
 
 app = Flask(__name__)
 
+socketio = SocketIO(app)
+
 
 def _developer_mode_enabled() -> bool:
     raw = (request.cookies.get("developer_mode") or "").strip().lower()
     return raw in {"1", "true", "yes", "on"}
+
+
+def _client_session_id() -> str:
+    if hasattr(g, "client_session_id") and g.client_session_id:
+        return g.client_session_id
+    client_id = request.cookies.get("client_session_id")
+    if not client_id:
+        client_id = str(uuid.uuid4())
+    g.client_session_id = client_id
+    return client_id
+
+
+@app.after_request
+def _ensure_client_session_cookie(response):
+    if request.cookies.get("client_session_id"):
+        return response
+    client_id = getattr(g, "client_session_id", None)
+    if client_id:
+        response.set_cookie("client_session_id", client_id, max_age=30 * 24 * 60 * 60)
+    return response
 
 
 def _load_meta() -> dict | None:
@@ -160,6 +185,7 @@ def _staging_count() -> int:
 
 
 def _base_context() -> dict:
+  _client_session_id()
   meta = _load_meta()
   ready = meta is not None
   dev_mode = _developer_mode_enabled()
@@ -480,6 +506,16 @@ TEMPLATES = {
 
     {% block content %}{% endblock %}
   </div>
+  <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+  <script>
+    const socket = io();
+    socket.on('connect', () => console.log('SocketIO connected'));
+    socket.on('connect_error', (err) => console.error('SocketIO connection error:', err));
+    socket.on('dashboard_update', function() {
+      console.log('Received dashboard_update event');
+      location.reload();
+    });
+  </script>
 </body>
 </html>
 """,
@@ -909,18 +945,6 @@ TEMPLATES = {
 {% block content %}
   <h1>Active Sessions</h1>
   <!-- NEW - Extra 1: Auto Refresh -->
-  <p class=\"hint\" id=\"refresh-timer\">Auto-refreshing every 10 seconds...</p>
-  <script>
-    let countdown = 10;
-    const timer = document.getElementById('refresh-timer');
-    setInterval(() => {
-      countdown--;
-      timer.textContent = `Auto-refreshing in ${countdown} seconds...`;
-      if (countdown <= 0) {
-        window.location.reload();
-      }
-    }, 1000);
-  </script>
   <div class=\"panel\">
     <h2>Current Session</h2>
     {% if session_data %}
@@ -996,6 +1020,8 @@ TEMPLATES = {
         <tr>
           <th>#</th>
           <th>Timestamp</th>
+          <th>Session</th>
+          <th>IP</th>
           <th>Operation</th>
           <th>Status</th>
           <th>Duration (ms)</th>
@@ -1003,10 +1029,13 @@ TEMPLATES = {
           <th>Message</th>
           <th>Action</th>  <!-- NEW - Extra 5 -->
         </tr>
+        <tbody id="history-tbody">
         {% for entry in history %}
           <tr>
             <td>{{ entry.id }}</td>
             <td>{{ entry.timestamp }}</td>
+            <td>{{ entry.session_id[:8] if entry.session_id else '-' }}</td>
+            <td>{{ entry.ip_address or '-' }}</td>
             <td>{{ entry.operation | upper }}</td>
             <td class=\"{{ 'status-success' if entry.status == 'SUCCESS' else 'status-failed' }}\">
               {{ entry.status }}
@@ -1022,6 +1051,7 @@ TEMPLATES = {
             </td>
           </tr>
         {% endfor %}
+        </tbody>
       </table>
     </div>
     <form method=\"post\" action=\"/query-history/clear\" style=\"margin-top:12px;\">
@@ -1031,6 +1061,44 @@ TEMPLATES = {
       </span>
     </form>
   {% endif %}
+  <script>
+    const historySocket = io();
+    historySocket.on('connect', () => console.log('History page SocketIO connected'));
+    historySocket.on('connect_error', (err) => console.error('History page SocketIO connection error:', err));
+
+    const updateHistoryTable = (data) => {
+      const tbody = document.getElementById('history-tbody');
+      tbody.innerHTML = data.history.map(entry => `
+            <tr>
+              <td>${entry.id}</td>
+              <td>${entry.timestamp}</td>
+              <td>${entry.session_id ? entry.session_id.substring(0,8) : '-'}</td>
+              <td>${entry.ip_address || '-'}</td>
+              <td>${entry.operation.toUpperCase()}</td>
+              <td class="${entry.status === 'SUCCESS' ? 'status-success' : 'status-failed'}">${entry.status}</td>
+              <td>${entry.duration_ms.toFixed(1)}</td>
+              <td>${entry.result_count}</td>
+              <td>${entry.message.length > 60 ? entry.message.substring(0,60) + '...' : entry.message}</td>
+              <td>${entry.operation === 'read' ? '<a href="/query?replay=' + entry.id + '" style="color:var(--link);">Re-run</a>' : ''}</td>
+            </tr>
+          `).join('');
+      document.querySelector('.hint').textContent = `Showing ${data.total_count} recorded operations`;
+    };
+
+    const fetchHistory = () => {
+      fetch('/api/history')
+        .then(response => response.json())
+        .then(updateHistoryTable)
+        .catch(err => console.error('History fetch failed:', err));
+    };
+
+    historySocket.on('dashboard_update', function() {
+      console.log('History page received dashboard_update event');
+      fetchHistory();
+    });
+
+    setInterval(fetchHistory, 5000);
+  </script>
 {% endblock %}
 """,
     "field_inspector.html": """
@@ -1100,7 +1168,7 @@ setattr(app, "jinja_loader", DictLoader(TEMPLATES))
 # UPDATED - Extra 3 & 4: Enhanced home() with health and distribution
 @app.get("/")
 def home():
-    start_session()
+    start_session(_client_session_id())
     ctx = _base_context()
     mongo_down = _mongo_unreachable()
     
@@ -1219,28 +1287,31 @@ def query_page():
                 view["message"] = "No records found"
                 view["result_json"] = "[]"
                 try:
-                    log_query("read", "SUCCESS", "No records found", duration_ms, _strip_internal(query), 0)
-                    update_session_activity()
+                    log_query("read", "SUCCESS", "No records found", duration_ms, _strip_internal(query), 0, _client_session_id(), request.remote_addr)
+                    update_session_activity(_client_session_id())
                 except Exception:
                     pass
+                socketio.emit("dashboard_update")
             else:
                 view["status"] = "SUCCESS"
                 view["message"] = "Query executed"
                 view["result_json"] = json.dumps(safe_results, indent=2, ensure_ascii=True)
                 try:
-                    log_query("read", "SUCCESS", "Query executed", duration_ms, _strip_internal(query), len(safe_results) if isinstance(safe_results, list) else 1)
-                    update_session_activity()
+                    log_query("read", "SUCCESS", "Query executed", duration_ms, _strip_internal(query), len(safe_results) if isinstance(safe_results, list) else 1, _client_session_id(), request.remote_addr)
+                    update_session_activity(_client_session_id())
                 except Exception:
                     pass
+                socketio.emit("dashboard_update")
     
         except Exception:
             view["status"] = "FAILED"
             view["message"] = "Operation failed. Please verify input and backend availability."
             try:
-                log_query("read", "FAILED", view["message"], 0, _strip_internal(query), 0)
-                update_session_activity()
+                log_query("read", "FAILED", view["message"], 0, _strip_internal(query), 0, _client_session_id(), request.remote_addr)
+                update_session_activity(_client_session_id())
             except Exception:
                 pass
+            socketio.emit("dashboard_update")
 
     return render_template("query.html", **ctx, **view)
 
@@ -1341,10 +1412,11 @@ def insert_page():
 
         try:
             log_query("insert", view["status"], view["message"], duration_ms,
-                      _strip_internal({"data": data}), 1 if result["success"] else 0)
-            update_session_activity()
+                      _strip_internal({"data": data}), 1 if result["success"] else 0, _client_session_id(), request.remote_addr)
+            update_session_activity(_client_session_id())
         except Exception:
             pass
+        socketio.emit("dashboard_update")
 
     return render_template("insert.html", **ctx, **view)
 
@@ -1408,10 +1480,11 @@ def update_page():
 
         try:
             log_query("update", view["status"], view["message"], duration_ms,
-                      _strip_internal({"where": where, "data": data}), 1 if result["success"] else 0)
-            update_session_activity()
+                      _strip_internal({"where": where, "data": data}), 1 if result["success"] else 0, _client_session_id(), request.remote_addr)
+            update_session_activity(_client_session_id())
         except Exception:
             pass
+        socketio.emit("dashboard_update")
 
     return render_template("update.html", **ctx, **view)
 
@@ -1462,10 +1535,11 @@ def delete_page():
 
         try:
             log_query("delete", view["status"], view["message"], duration_ms,
-                      _strip_internal({"where": where}), 1 if result["success"] else 0)
-            update_session_activity()
+                      _strip_internal({"where": where}), 1 if result["success"] else 0, _client_session_id(), request.remote_addr)
+            update_session_activity(_client_session_id())
         except Exception:
             pass
+        socketio.emit("dashboard_update")
 
     return render_template("delete.html", **ctx, **view)
 
@@ -1568,8 +1642,9 @@ def reliability_test_page():
 # UPDATED - Extra 2: Active users in sessions
 @app.get("/sessions")
 def sessions_page():
-    start_session()
-    session_data = get_session()
+    client_id = _client_session_id()
+    start_session(client_id)
+    session_data = get_session(client_id)
     recent_queries = get_history(limit=5)
     mongo_status = not _mongo_unreachable()
     buf_count = _buf_count()
@@ -1596,6 +1671,12 @@ def query_history_page():
         "total_count": len(history),
     })
     return render_template("query_history.html", **ctx)
+
+
+@app.get("/api/history")
+def api_history():
+    history = get_history(limit=100)
+    return {"history": history, "total_count": len(history)}
 
 
 @app.post("/query-history/clear")
@@ -1759,4 +1840,4 @@ def records_page():
 if __name__ == "__main__":
     print("Dashboard running at http://localhost:5001")
     print("(Keep main.py running for CRUD backend — or use standalone mode)")
-    app.run(host="127.0.0.1", port=5001, debug=False)
+    socketio.run(app, host="0.0.0.0", port=5001, debug=False)

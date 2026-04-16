@@ -11,7 +11,7 @@ def _current_utc_time():
     return datetime.utcnow().isoformat()
 
 # 1. Log a query
-def log_query(operation: str, status: str, message: str, duration_ms: float, query_payload: dict, result_count: int) -> None:
+def log_query(operation: str, status: str, message: str, duration_ms: float, query_payload: dict, result_count: int, session_id: str = "", ip_address: str = "") -> None:
     try:
         # Load existing history
         if os.path.exists(HISTORY_FILE):
@@ -30,6 +30,8 @@ def log_query(operation: str, status: str, message: str, duration_ms: float, que
             "query_payload": {k: v for k, v in query_payload.items() if not k.startswith("_")},
             "result_count": result_count,
             "timestamp": _current_utc_time(),
+            "session_id": session_id,
+            "ip_address": ip_address,
         }
 
         # Append and trim to last 200 entries
@@ -69,77 +71,98 @@ def clear_history() -> int:
         print(f"Error clearing history: {e}")
         return 0
 
+def _load_sessions() -> dict:
+    try:
+        if not os.path.exists(SESSION_FILE):
+            return {"sessions": {}}
+        with open(SESSION_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict) and "sessions" in data and isinstance(data["sessions"], dict):
+            return data
+        if isinstance(data, dict) and "session_id" in data:
+            return {"sessions": {"legacy": data}}
+        return {"sessions": {}}
+    except Exception:
+        return {"sessions": {}}
+
+
+def _save_sessions(data: dict) -> None:
+    try:
+        with open(SESSION_FILE, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+    except Exception as e:
+        print(f"Error saving sessions: {e}")
+
+
 # 4. Start a session
-def start_session() -> dict:
+def start_session(client_id: str) -> dict:
     try:
         now = datetime.utcnow()
-        if os.path.exists(SESSION_FILE):
-            with open(SESSION_FILE, "r", encoding="utf-8") as f:
-                session = json.load(f)
+        data = _load_sessions()
+        sessions = data["sessions"]
+        session = sessions.get(client_id)
+        if session:
             started_at = datetime.fromisoformat(session["started_at"])
             if now - started_at < timedelta(hours=2):
                 session["last_active"] = _current_utc_time()
-                with open(SESSION_FILE, "w", encoding="utf-8") as f:
-                    json.dump(session, f, indent=2)
+                _save_sessions(data)
                 return session
 
-        # Create new session
         session = {
             "session_id": str(uuid.uuid4()),
             "started_at": _current_utc_time(),
             "last_active": _current_utc_time(),
             "query_count": 0,
         }
-        with open(SESSION_FILE, "w", encoding="utf-8") as f:
-            json.dump(session, f, indent=2)
+        sessions[client_id] = session
+        _save_sessions(data)
         return session
     except Exception as e:
         print(f"Error starting session: {e}")
         return {}
 
+
 # 5. Get session
-def get_session() -> dict | None:
+def get_session(client_id: str) -> dict | None:
     try:
-        if not os.path.exists(SESSION_FILE):
-            return None
-        with open(SESSION_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
+        data = _load_sessions()
+        return data["sessions"].get(client_id)
     except Exception as e:
         print(f"Error retrieving session: {e}")
         return None
 
+
 # 6. Update session activity
-def update_session_activity() -> None:
+def update_session_activity(client_id: str) -> None:
     try:
-        if not os.path.exists(SESSION_FILE):
+        data = _load_sessions()
+        sessions = data["sessions"]
+        session = sessions.get(client_id)
+        if not session:
             return
-        with open(SESSION_FILE, "r", encoding="utf-8") as f:
-            session = json.load(f)
         session["last_active"] = _current_utc_time()
-        session["query_count"] += 1
-        with open(SESSION_FILE, "w", encoding="utf-8") as f:
-            json.dump(session, f, indent=2)
+        session["query_count"] = session.get("query_count", 0) + 1
+        _save_sessions(data)
     except Exception as e:
         print(f"Error updating session activity: {e}")
 
+
 def get_active_user_count(active_window_minutes: int = 5) -> int:
-    """
-    Returns 1 if there has been any activity in the last 
-    active_window_minutes, otherwise 0.
-    Since this is a single-user localhost dashboard, max is 1.
-    """
     try:
-        session = get_session()
-        if not session:
-            return 0
-        last_active_str = session.get("last_active", "")
-        if not last_active_str:
-            return 0
-        last_active = datetime.fromisoformat(last_active_str)
-        diff = datetime.utcnow() - last_active
-        if diff.total_seconds() <= active_window_minutes * 60:
-            return 1
-        return 0
+        data = _load_sessions()
+        now = datetime.utcnow()
+        count = 0
+        for session in data["sessions"].values():
+            try:
+                last_active_str = session.get("last_active", "")
+                if not last_active_str:
+                    continue
+                last_active = datetime.fromisoformat(last_active_str)
+                if (now - last_active).total_seconds() <= active_window_minutes * 60:
+                    count += 1
+            except Exception:
+                continue
+        return count
     except Exception:
         return 0
 

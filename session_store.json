@@ -1,6 +1,22 @@
 {
-  "session_id": "16b9669d-ea96-40a7-9e97-c1f7bddde55c",
-  "started_at": "2026-04-11T19:07:08.620041",
-  "last_active": "2026-04-11T19:56:41.771009",
-  "query_count": 0
+  "sessions": {
+    "legacy": {
+      "session_id": "812c51b9-5981-4898-9243-592ddc967adf",
+      "started_at": "2026-04-16T19:22:39.534294",
+      "last_active": "2026-04-16T20:09:22.055004",
+      "query_count": 17
+    },
+    "aa51dc48-aedd-4603-9eb0-5d54d83fff52": {
+      "session_id": "ffc818d2-ac0e-40c0-87de-26ac724b69f1",
+      "started_at": "2026-04-16T20:11:38.483180",
+      "last_active": "2026-04-16T21:28:07.849797",
+      "query_count": 102
+    },
+    "4a3ed504-a2e9-4997-9ac5-a76a0c50b94d": {
+      "session_id": "0600b6d7-4ec5-4064-8544-0e1dd80fdfaf",
+      "started_at": "2026-04-16T20:12:02.462441",
+      "last_active": "2026-04-16T21:12:57.468180",
+      "query_count": 14
+    }
+  }
 }
