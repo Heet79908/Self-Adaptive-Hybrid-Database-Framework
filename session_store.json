@@ -17,6 +17,24 @@
       "started_at": "2026-04-16T20:12:02.462441",
       "last_active": "2026-04-16T21:12:57.468180",
       "query_count": 14
+    },
+    "bb834928-1661-4bdd-a657-4a6068a1d426": {
+      "session_id": "1348e022-7777-4174-8138-66b97e290e6b",
+      "started_at": "2026-04-17T19:04:08.790367",
+      "last_active": "2026-04-17T19:04:08.790367",
+      "query_count": 0
+    },
+    "1f837aaf-1894-4a52-89c8-a73ee8b5b57b": {
+      "session_id": "5c43c988-d7bd-47df-87b5-d11ceb3fae0d",
+      "started_at": "2026-04-17T19:59:59.420739",
+      "last_active": "2026-04-17T21:29:58.740688",
+      "query_count": 0
+    },
+    "ba881168-cdab-49e4-b41c-3e7809d52643": {
+      "session_id": "dcc652b4-a962-4fdf-b9ad-4946d17209db",
+      "started_at": "2026-04-17T12:10:14.638522",
+      "last_active": "2026-04-17T12:19:40.144356",
+      "query_count": 2
     }
   }
 }

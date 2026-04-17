@@ -1,0 +1,63 @@
+{
+  "timestamp": "2026-04-17T19:37:50.921293",
+  "version": "2.1",
+  "metadata_loaded": true,
+  "metadata_overhead": {
+    "metadata_load_ms": 0.29670199946849607,
+    "field_lookup_ms": 0.0003825997846433893,
+    "wildcard_expand_ms": 0.0077399994188454
+  },
+  "coordination_overhead": {
+    "framework_insert_ms": 181.27740000127233,
+    "direct_sql_insert_ms": 18.628599999647122,
+    "direct_mongo_insert_ms": 6.6507100011222064,
+    "coordination_overhead_ms": 155.998090000503,
+    "coordination_overhead_pct": 617.1
+  },
+  "ingestion_latency": 194.27489500048978,
+  "logical_query": {
+    "single_record_by_pk": 85.6149400009599,
+    "all_records": 182.8062000015052,
+    "specific_fields": 20.9091199998511
+  },
+  "direct_sql": {
+    "single_record_by_pk": 0.21312000098987482,
+    "all_records": 1.6332800034433603,
+    "update_latency": 17.398470001353417
+  },
+  "direct_mongo": {
+    "single_doc_by_pk": 2.9544500015617814,
+    "all_docs": 8.344459999352694,
+    "update_latency": 3.1124799985263962
+  },
+  "framework_update": {
+    "update_latency": 588.7552199987113
+  },
+  "throughput": {
+    "read_load_curve": {
+      "batch_sizes": [
+        10,
+        25,
+        50,
+        100,
+        200
+      ],
+      "ops_per_sec": [
+        6,
+        6,
+        7,
+        6,
+        6
+      ]
+    },
+    "writes_per_second": 5,
+    "reads_per_second": 6
+  },
+  "distribution": {
+    "SQL": 7,
+    "Mongo_Embedded": 5,
+    "Mongo_Reference": 2,
+    "Buffer": 2
+  },
+  "status": "SUCCESS"
+}

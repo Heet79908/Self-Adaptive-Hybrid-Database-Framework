@@ -747,5 +747,330 @@
     "timestamp": "2026-04-16T21:28:07.843758",
     "session_id": "aa51dc48-aedd-4603-9eb0-5d54d83fff52",
     "ip_address": "10.7.23.165"
+  },
+  {
+    "id": 40,
+    "operation": "delete",
+    "status": "FAILED",
+    "message": "No record found for customer_id=1.",
+    "duration_ms": 144.46496963500977,
+    "query_payload": {
+      "where": {
+        "customer_id": 1
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-17T12:11:09.102763",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 41,
+    "operation": "delete",
+    "status": "SUCCESS",
+    "message": "Delete completed",
+    "duration_ms": 1552.4635314941406,
+    "query_payload": {
+      "where": {
+        "customer_id": 1
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-17T12:11:09.565853",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 42,
+    "operation": "delete",
+    "status": "FAILED",
+    "message": "No record found for customer_id=1.",
+    "duration_ms": 178.1766414642334,
+    "query_payload": {
+      "where": {
+        "customer_id": 1
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-17T12:11:09.888231",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 43,
+    "operation": "insert",
+    "status": "SUCCESS",
+    "message": "Insert completed",
+    "duration_ms": 430.53317070007324,
+    "query_payload": {
+      "data": {
+        "customer_id": 1,
+        "name": "Alice",
+        "email": "alice@example.com"
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-17T12:11:24.811860",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 44,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 147.83167839050293,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-17T12:19:03.017984",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 45,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 147.7665901184082,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-17T12:19:31.598492",
+    "session_id": "ba881168-cdab-49e4-b41c-3e7809d52643",
+    "ip_address": "10.240.13.193"
+  },
+  {
+    "id": 46,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 150.29191970825195,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-17T12:19:40.133172",
+    "session_id": "ba881168-cdab-49e4-b41c-3e7809d52643",
+    "ip_address": "10.240.13.193"
+  },
+  {
+    "id": 47,
+    "operation": "insert",
+    "status": "SUCCESS",
+    "message": "Insert completed",
+    "duration_ms": 351.6514301300049,
+    "query_payload": {
+      "data": {
+        "customer_id": 99977,
+        "name": "Alice123",
+        "email": "alice123@example.com",
+        "age": "wow"
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-17T12:21:16.909021",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 48,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 117.02466011047363,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-17T16:40:08.706250",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 49,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 97.51749038696289,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-17T16:40:42.174787",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 50,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 100.32224655151367,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-17T16:40:44.639306",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 51,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 49.43418502807617,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-17T16:40:45.694763",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 52,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 87.46695518493652,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-17T16:40:46.068675",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 53,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 79.60057258605957,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-17T16:40:46.404220",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 54,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 101.96137428283691,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-17T16:40:46.755390",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 55,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 61.333417892456055,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-17T16:40:47.050375",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 56,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "No records found",
+    "duration_ms": 82.24010467529297,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 12345
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-17T16:40:47.513119",
+    "session_id": "1f837aaf-1894-4a52-89c8-a73ee8b5b57b",
+    "ip_address": "127.0.0.1"
   }
 ]
