@@ -30,10 +30,18 @@ import time
 from query_history_store import (
     get_session,
     start_session,
+    delete_session,
+    delete_sessions_for_user,
     get_history,
     log_query,
     clear_history,
     update_session_activity,
+    register_user,
+    authenticate_user,
+    update_user,
+    delete_user,
+    get_user,
+    get_all_users,
 )
 
 tc = TransactionCoordinator()
@@ -62,8 +70,8 @@ socketio = SocketIO(app)
 
 
 def _developer_mode_enabled() -> bool:
-    raw = (request.cookies.get("developer_mode") or "").strip().lower()
-    return raw in {"1", "true", "yes", "on"}
+    user = _get_current_user()
+    return bool(user and user.get("role") == "developer")
 
 
 def _client_session_id() -> str:
@@ -74,6 +82,30 @@ def _client_session_id() -> str:
         client_id = str(uuid.uuid4())
     g.client_session_id = client_id
     return client_id
+
+
+def _get_current_user() -> dict | None:
+    """Get current authenticated user from session."""
+    username = request.cookies.get("username")
+    if not username:
+        return None
+    return get_user(username)
+
+
+def _require_auth() -> dict | None:
+    """Require authentication, redirect to login if not authenticated."""
+    user = _get_current_user()
+    if not user:
+        return redirect("/login")
+    return user
+
+
+def _require_developer() -> dict | None:
+    """Require developer role, redirect if not developer."""
+    user = _require_auth()
+    if not user or user.get("role") != "developer":
+        return redirect("/login")
+    return user
 
 
 @app.after_request
@@ -189,6 +221,7 @@ def _base_context() -> dict:
   meta = _load_meta()
   ready = meta is not None
   dev_mode = _developer_mode_enabled()
+  user = _get_current_user()
 
   total_records = 0
   total_fields = 0
@@ -210,6 +243,7 @@ def _base_context() -> dict:
     "total_records": total_records,
     "total_fields": total_fields,
     "schema_warning": (SCHEMA_WARNING_TEXT if not ready else ""),
+    "user": user,
   }
 
 
@@ -397,6 +431,15 @@ TEMPLATES = {
       color: var(--link);
       text-decoration: none;
       font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+    .nav a.active {
+      background: rgba(15, 94, 156, 0.1);
+      color: #0b4d8c;
+    }
+    .nav a:hover {
+      background: rgba(15, 94, 156, 0.08);
     }
     .dev-toggle {
       margin-left: auto;
@@ -479,26 +522,34 @@ TEMPLATES = {
 </head>
 <body>
   <div class=\"shell\">
+    {% if user %}
     <div class=\"nav\">
-      <a href=\"/\">Home</a>
-      <a href=\"/sessions\">Sessions</a>
-      <a href=\"/query-history\">History</a>
-      <a href=\"/entities\">Entities</a>
-      <a href=\"/records\">Records</a>
-      <a href=\"/query\">Query</a>
-      <a href=\"/insert\">Insert</a>
-      <a href=\"/update\">Update</a>
-      <a href=\"/delete\">Delete</a>
-      <a href=\"/routing-map\">Routing Map</a>
-      <a href=\"/reliability-test\">Reliability Tests</a>
-      <form method=\"post\" action=\"/developer-mode\" class=\"dev-toggle\">
-        <input type=\"hidden\" name=\"next\" value=\"{{ current_path }}\" />
-        <label>
-          <input type=\"checkbox\" name=\"developer_mode\" value=\"1\" {% if developer_mode %}checked{% endif %} onchange=\"this.form.submit()\" />
-          Developer mode
-        </label>
-      </form>
+      <a href=\"/\" class=\"{{ 'active' if current_path == '/' else '' }}\">Home</a>
+      <a href=\"/sessions\" class=\"{{ 'active' if current_path == '/sessions' else '' }}\">Sessions</a>
+      <a href=\"/query-history\" class=\"{{ 'active' if current_path == '/query-history' else '' }}\">History</a>
+      <a href=\"/entities\" class=\"{{ 'active' if current_path == '/entities' else '' }}\">Entities</a>
+      <a href=\"/records\" class=\"{{ 'active' if current_path == '/records' else '' }}\">Records</a>
+      <a href=\"/query\" class=\"{{ 'active' if current_path == '/query' else '' }}\">Query</a>
+      <a href=\"/insert\" class=\"{{ 'active' if current_path == '/insert' else '' }}\">Insert</a>
+      <a href=\"/update\" class=\"{{ 'active' if current_path == '/update' else '' }}\">Update</a>
+      <a href=\"/delete\" class=\"{{ 'active' if current_path == '/delete' else '' }}\">Delete</a>
+      {% if developer_mode %}
+        <a href=\"/users\" class=\"{{ 'active' if current_path == '/users' else '' }}\">Users</a>
+        <a href=\"/routing-map\" class=\"{{ 'active' if current_path == '/routing-map' else '' }}\">Routing Map</a>
+      {% endif %}
+      <a href=\"/reliability-test\" class=\"{{ 'active' if current_path == '/reliability-test' else '' }}\">Reliability Tests</a>
+
+      <!-- User info and logout -->
+      <div style=\"margin-left: auto; display: flex; align-items: center; gap: 12px;\">
+        <span style=\"font-size: 0.9rem; color: #666;\">
+          {{ user.username }} ({{ user.role }})
+        </span>
+        <form method=\"post\" action=\"/logout\" style=\"margin: 0;\">
+          <button type=\"submit\" style=\"background: #d32f2f; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.9rem;\">Logout</button>
+        </form>
+      </div>
     </div>
+    {% endif %}
 
     {% if schema_warning %}
       <div class=\"banner\">{{ schema_warning }}</div>
@@ -944,20 +995,96 @@ TEMPLATES = {
 {% extends \"base.html\" %}
 {% block content %}
   <h1>Active Sessions</h1>
-  <!-- NEW - Extra 1: Auto Refresh -->
+
+  <!-- Current User Info -->
+  <div class=\"panel\">
+    <h2>Current User</h2>
+    <table>
+      <tr><th>Username</th><td>{{ user.username }}</td></tr>
+      <tr><th>Role</th><td>{{ user.role | title }}</td></tr>
+      <tr><th>Last Login</th><td>{{ user.last_login or 'Never' }}</td></tr>
+    </table>
+    <form method=\"post\" action=\"/logout\" style=\"margin-top: 10px;\">
+      <button type=\"submit\" style=\"background: #d32f2f; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer;\">Logout</button>
+    </form>
+  </div>
+
+  <!-- Current Session -->
   <div class=\"panel\">
     <h2>Current Session</h2>
     {% if session_data %}
       <table>
-        <tr><th>Session ID</th><td>{{ session_data.session_id }}</td></tr>
+        <tr><th>Session ID</th><td>{{ session_data.session_id[:8] }}...</td></tr>
         <tr><th>Started At</th><td>{{ session_data.started_at }}</td></tr>
         <tr><th>Last Active</th><td>{{ session_data.last_active }}</td></tr>
         <tr><th>Queries This Session</th><td>{{ session_data.query_count }}</td></tr>
+        {% if session_data.username %}
+          <tr><th>User</th><td>{{ session_data.username }} ({{ session_data.user_role }})</td></tr>
+        {% endif %}
       </table>
     {% else %}
       <p class=\"hint\">No active session found.</p>
     {% endif %}
   </div>
+
+  {% if is_developer %}
+  <!-- Developer View: All Sessions -->
+  <div class=\"panel\">
+    <h2>All Active Sessions</h2>
+    {% if all_sessions %}
+      <div class=\"scroll-table\">
+        <table>
+          <tr>
+            <th>Session ID</th>
+            <th>User</th>
+            <th>Started At</th>
+            <th>Last Active</th>
+            <th>Query Count</th>
+          </tr>
+          {% for session in all_sessions %}
+            <tr>
+              <td>{{ session.session_id[:8] }}...</td>
+              <td>{{ session.username or 'Anonymous' }} {% if session.user_role %}({{ session.user_role }}){% endif %}</td>
+              <td>{{ session.started_at }}</td>
+              <td>{{ session.last_active }}</td>
+              <td>{{ session.query_count }}</td>
+            </tr>
+          {% endfor %}
+        </table>
+      </div>
+    {% else %}
+      <p class=\"hint\">No sessions found.</p>
+    {% endif %}
+  </div>
+
+  <!-- Developer View: All Users -->
+  <div class=\"panel\">
+    <h2>All Users</h2>
+    {% if all_users %}
+      <div class=\"scroll-table\">
+        <table>
+          <tr>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Created At</th>
+            <th>Last Login</th>
+          </tr>
+          {% for user_data in all_users %}
+            <tr>
+              <td>{{ user_data.username }}</td>
+              <td>{{ user_data.role | title }}</td>
+              <td>{{ user_data.created_at }}</td>
+              <td>{{ user_data.last_login or 'Never' }}</td>
+            </tr>
+          {% endfor %}
+        </table>
+      </div>
+    {% else %}
+      <p class=\"hint\">No users found.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
   <div class=\"panel\">
     <h2>System Status</h2>
     <table>
@@ -1006,13 +1133,112 @@ TEMPLATES = {
   </div>
 {% endblock %}
 """,
+    "users.html": """
+{% extends \"base.html\" %}
+{% block content %}
+  <h1>Users</h1>
+
+  <div class=\"panel\">
+    <h2>Create User</h2>
+    {% if create_user_error %}
+      <div class=\"banner\">{{ create_user_error }}</div>
+    {% elif create_user_message %}
+      <div class=\"status-success\" style=\"margin-bottom:10px;\">{{ create_user_message }}</div>
+    {% endif %}
+    <form method=\"post\" style=\"display: grid; gap: 12px; max-width: 520px;\">
+      <input type=\"hidden\" name=\"action\" value=\"create_user\" />
+      <label>
+        Username
+        <input type=\"text\" name=\"new_username\" required />
+      </label>
+      <label>
+        Password
+        <input type=\"password\" name=\"new_password\" required />
+      </label>
+      <label>
+        Confirm Password
+        <input type=\"password\" name=\"confirm_password\" required />
+      </label>
+      <label>
+        Role
+        <select name=\"new_role\" required>
+          <option value=\"user\">Normal User</option>
+          <option value=\"developer\">Developer</option>
+        </select>
+      </label>
+      <button type=\"submit\" style=\"width: fit-content;\">Create User</button>
+    </form>
+  </div>
+
+  <div class=\"panel\">
+    <h2>Update or Delete User</h2>
+    {% if manage_user_error %}
+      <div class=\"banner\">{{ manage_user_error }}</div>
+    {% elif manage_user_message %}
+      <div class=\"status-success\" style=\"margin-bottom:10px;\">{{ manage_user_message }}</div>
+    {% endif %}
+    <form method=\"post\" style=\"display: grid; gap: 12px; max-width: 520px;\">
+      <label>
+        Select User
+        <select name=\"edit_username\" required>
+          <option value=\"\">Choose user</option>
+          {% for user_data in all_users %}
+            <option value=\"{{ user_data.username }}\">{{ user_data.username }} ({{ user_data.role }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        New Password
+        <input type=\"password\" name=\"edit_password\" placeholder=\"Leave blank to keep current password\" />
+      </label>
+      <label>
+        Role
+        <select name=\"edit_role\" required>
+          <option value=\"user\">Normal User</option>
+          <option value=\"developer\">Developer</option>
+        </select>
+      </label>
+      <div style=\"display:flex; gap:12px; flex-wrap:wrap;\">
+        <button type=\"submit\" name=\"action\" value=\"update_user\" style=\"width: fit-content;\">Update User</button>
+        <button type=\"submit\" name=\"action\" value=\"delete_user\" style=\"width: fit-content; background: #d32f2f; color: white;\">Delete User</button>
+      </div>
+    </form>
+  </div>
+
+  <div class=\"panel\">
+    <h2>All Users</h2>
+    {% if all_users %}
+      <div class=\"scroll-table\">
+        <table>
+          <tr>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Created At</th>
+            <th>Last Login</th>
+          </tr>
+          {% for user_data in all_users %}
+            <tr>
+              <td>{{ user_data.username }}</td>
+              <td>{{ user_data.role | title }}</td>
+              <td>{{ user_data.created_at }}</td>
+              <td>{{ user_data.last_login or 'Never' }}</td>
+            </tr>
+          {% endfor %}
+        </table>
+      </div>
+    {% else %}
+      <p class=\"hint\">No users have been created yet.</p>
+    {% endif %}
+  </div>
+{% endblock %}
+""",
     "query_history.html": """
 {% extends \"base.html\" %}
 {% block content %}
   <h1>Query Execution History</h1>
   <p class=\"hint\">Showing {{ total_count }} recorded operations</p>
   {% if not history %}
-    <p class=\"hint\">No queries have been recorded yet. 
+    <p class=\"hint\">No queries have been recorded yet.
     Run a query from the Query Runner page.</p>
   {% else %}
     <div class=\"scroll-table\">
@@ -1020,6 +1246,8 @@ TEMPLATES = {
         <tr>
           <th>#</th>
           <th>Timestamp</th>
+          <th>User</th>
+          <th>Role</th>
           <th>Session</th>
           <th>IP</th>
           <th>Operation</th>
@@ -1027,13 +1255,15 @@ TEMPLATES = {
           <th>Duration (ms)</th>
           <th>Results</th>
           <th>Message</th>
-          <th>Action</th>  <!-- NEW - Extra 5 -->
+          <th>Action</th>
         </tr>
         <tbody id="history-tbody">
         {% for entry in history %}
           <tr>
             <td>{{ entry.id }}</td>
             <td>{{ entry.timestamp }}</td>
+            <td>{{ entry.username or '-' }}</td>
+            <td>{{ entry.user_role or '-' }}</td>
             <td>{{ entry.session_id[:8] if entry.session_id else '-' }}</td>
             <td>{{ entry.ip_address or '-' }}</td>
             <td>{{ entry.operation | upper }}</td>
@@ -1043,7 +1273,6 @@ TEMPLATES = {
             <td>{{ entry.duration_ms | round(1) }}</td>
             <td>{{ entry.result_count }}</td>
             <td>{{ entry.message[:60] }}{% if entry.message|length > 60 %}...{% endif %}</td>
-            <!-- NEW - Extra 5: Replay Button -->
             <td>
               {% if entry.operation == 'read' %}
                 <a href=\"/query?replay={{ entry.id }}\" style=\"color:var(--link);\">Re-run</a>
@@ -1054,12 +1283,7 @@ TEMPLATES = {
         </tbody>
       </table>
     </div>
-    <form method=\"post\" action=\"/query-history/clear\" style=\"margin-top:12px;\">
-      <button type=\"submit\">Clear History</button>
-      <span class=\"hint\" style=\"margin-left:8px;\">
-        This only clears the history log, not your data
-      </span>
-    </form>
+    <!-- Removed: Clear History form -->
   {% endif %}
   <script>
     const historySocket = io();
@@ -1072,6 +1296,8 @@ TEMPLATES = {
             <tr>
               <td>${entry.id}</td>
               <td>${entry.timestamp}</td>
+              <td>${entry.username || '-'}</td>
+              <td>${entry.user_role || '-'}</td>
               <td>${entry.session_id ? entry.session_id.substring(0,8) : '-'}</td>
               <td>${entry.ip_address || '-'}</td>
               <td>${entry.operation.toUpperCase()}</td>
@@ -1160,18 +1386,90 @@ TEMPLATES = {
   {% endif %}
 {% endblock %}
 """,
+    "login.html": """
+{% extends "base.html" %}
+{% block content %}
+  <div style="max-width: 400px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+    <h1 style="text-align: center; margin-bottom: 30px;">Login</h1>
+    <form method="post" style="display: flex; flex-direction: column; gap: 15px;">
+      <div>
+        <label for="username" style="display: block; margin-bottom: 5px; font-weight: bold;">Username</label>
+        <input id="username" type="text" name="username" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;" />
+      </div>
+      <div>
+        <label for="password" style="display: block; margin-bottom: 5px; font-weight: bold;">Password</label>
+        <input id="password" type="password" name="password" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;" />
+      </div>
+      {% if error %}
+        <div style="color: #d32f2f; background: #ffebee; padding: 10px; border-radius: 4px; border: 1px solid #ffcdd2;">
+          {{ error }}
+        </div>
+      {% endif %}
+      <button type="submit" style="padding: 10px; background: #1976d2; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px;">Login</button>
+    </form>
+  </div>
+{% endblock %}
+""",
 }
 
 setattr(app, "jinja_loader", DictLoader(TEMPLATES))
 
 
-# UPDATED - Extra 3 & 4: Enhanced home() with health and distribution
+# Authentication Routes
+@app.get("/login")
+def login_page():
+    # If already logged in, redirect to home
+    if _get_current_user():
+        return redirect("/")
+
+    return render_template("login.html", page_title="Login")
+
+
+@app.post("/login")
+def login():
+    username = request.form.get("username", "").strip()
+    password = request.form.get("password", "").strip()
+
+    if not username or not password:
+        return render_template("login.html", page_title="Login", error="Username and password are required")
+
+    success, user = authenticate_user(username, password)
+    if not success or not user:
+        return render_template("login.html", page_title="Login", error="Invalid username or password")
+
+    # Set authentication cookie
+    response = redirect("/")
+    response.set_cookie("username", username, max_age=30 * 24 * 60 * 60)  # 30 days
+    return response
+
+
+@app.post("/logout")
+def logout():
+    client_id = request.cookies.get("client_session_id")
+    if client_id:
+        try:
+            delete_session(client_id)
+        except Exception:
+            pass
+    response = redirect("/login")
+    response.delete_cookie("username")
+    response.delete_cookie("client_session_id")
+    return response
+
+
 @app.get("/")
 def home():
-    start_session(_client_session_id())
+    user = _require_auth()
+    if not isinstance(user, dict):
+        return user  # Redirect to login
+
+    client_id = _client_session_id()
+    start_session(client_id, user.get("username"), user.get("role"))
+
     ctx = _base_context()
+    ctx["user"] = user
     mongo_down = _mongo_unreachable()
-    
+
     # Query statistics
     history = get_history(limit=200)
     total_queries = len(history)
@@ -1186,7 +1484,7 @@ def home():
     # NEW - System health metrics
     buf_count = _buf_count()
     stg_count = _staging_count()
-    
+
     # NEW - Data distribution
     distribution = _data_distribution(ctx.get("meta"))
 
@@ -1205,18 +1503,14 @@ def home():
     return render_template("home.html", **ctx)
 
 
-@app.post("/developer-mode")
-def set_developer_mode():
-    next_path = request.form.get("next", "/")
-    enabled = request.form.get("developer_mode") == "1"
-    response = redirect(next_path if next_path.startswith("/") else "/")
-    response.set_cookie("developer_mode", "1" if enabled else "0", max_age=60 * 60 * 24 * 30)
-    return response
-
-
 @app.get("/entities")
 def entities():
+    user = _require_auth()
+    if not isinstance(user, dict):
+        return user  # Redirect to login
+
     ctx = _base_context()
+    ctx["user"] = user
 
     ctx.update(
         {
@@ -1240,10 +1534,15 @@ def routing_map_page():
 # UPDATED - Extra 5: Query replay handler
 @app.route("/query", methods=["GET", "POST"])
 def query_page():
+    user = _require_auth()
+    if not isinstance(user, dict):
+        return user  # Redirect to login
+
     ctx = _base_context()
+    ctx["user"] = user
 
     default_query = '{"operation": "read", "fields": ["*"], "where": {"customer_id": 12345}}'
-    
+
     # NEW - Extra 5: Handle replay from history
     replay_id = request.args.get("replay", "").strip()
     if replay_id:
@@ -1287,7 +1586,7 @@ def query_page():
                 view["message"] = "No records found"
                 view["result_json"] = "[]"
                 try:
-                    log_query("read", "SUCCESS", "No records found", duration_ms, _strip_internal(query), 0, _client_session_id(), request.remote_addr)
+                    log_query("read", "SUCCESS", "No records found", duration_ms, _strip_internal(query), 0, _client_session_id(), request.remote_addr, user.get("username"), user.get("role"))
                     update_session_activity(_client_session_id())
                 except Exception:
                     pass
@@ -1297,17 +1596,17 @@ def query_page():
                 view["message"] = "Query executed"
                 view["result_json"] = json.dumps(safe_results, indent=2, ensure_ascii=True)
                 try:
-                    log_query("read", "SUCCESS", "Query executed", duration_ms, _strip_internal(query), len(safe_results) if isinstance(safe_results, list) else 1, _client_session_id(), request.remote_addr)
+                    log_query("read", "SUCCESS", "Query executed", duration_ms, _strip_internal(query), len(safe_results) if isinstance(safe_results, list) else 1, _client_session_id(), request.remote_addr, user.get("username"), user.get("role"))
                     update_session_activity(_client_session_id())
                 except Exception:
                     pass
                 socketio.emit("dashboard_update")
-    
+
         except Exception:
             view["status"] = "FAILED"
             view["message"] = "Operation failed. Please verify input and backend availability."
             try:
-                log_query("read", "FAILED", view["message"], 0, _strip_internal(query), 0, _client_session_id(), request.remote_addr)
+                log_query("read", "FAILED", view["message"], 0, _strip_internal(query), 0, _client_session_id(), request.remote_addr, user.get("username"), user.get("role"))
                 update_session_activity(_client_session_id())
             except Exception:
                 pass
@@ -1372,7 +1671,12 @@ def records_field_inspector():
 
 @app.route("/insert", methods=["GET", "POST"])
 def insert_page():
+    user = _require_auth()
+    if not isinstance(user, dict):
+        return user  # Redirect to login
+
     ctx = _base_context()
+    ctx["user"] = user
 
     view = {
         "page_title": "Insert",
@@ -1412,7 +1716,7 @@ def insert_page():
 
         try:
             log_query("insert", view["status"], view["message"], duration_ms,
-                      _strip_internal({"data": data}), 1 if result["success"] else 0, _client_session_id(), request.remote_addr)
+                      _strip_internal({"data": data}), 1 if result["success"] else 0, _client_session_id(), request.remote_addr, user.get("username"), user.get("role"))
             update_session_activity(_client_session_id())
         except Exception:
             pass
@@ -1423,7 +1727,12 @@ def insert_page():
 
 @app.route("/update", methods=["GET", "POST"])
 def update_page():
+    user = _require_auth()
+    if not isinstance(user, dict):
+        return user  # Redirect to login
+
     ctx = _base_context()
+    ctx["user"] = user
 
     view = {
         "page_title": "Update",
@@ -1480,7 +1789,7 @@ def update_page():
 
         try:
             log_query("update", view["status"], view["message"], duration_ms,
-                      _strip_internal({"where": where, "data": data}), 1 if result["success"] else 0, _client_session_id(), request.remote_addr)
+                      _strip_internal({"where": where, "data": data}), 1 if result["success"] else 0, _client_session_id(), request.remote_addr, user.get("username"), user.get("role"))
             update_session_activity(_client_session_id())
         except Exception:
             pass
@@ -1491,7 +1800,12 @@ def update_page():
 
 @app.route("/delete", methods=["GET", "POST"])
 def delete_page():
+    user = _require_auth()
+    if not isinstance(user, dict):
+        return user  # Redirect to login
+
     ctx = _base_context()
+    ctx["user"] = user
 
     view = {
         "page_title": "Delete",
@@ -1535,7 +1849,7 @@ def delete_page():
 
         try:
             log_query("delete", view["status"], view["message"], duration_ms,
-                      _strip_internal({"where": where}), 1 if result["success"] else 0, _client_session_id(), request.remote_addr)
+                      _strip_internal({"where": where}), 1 if result["success"] else 0, _client_session_id(), request.remote_addr, user.get("username"), user.get("role"))
             update_session_activity(_client_session_id())
         except Exception:
             pass
@@ -1640,16 +1954,37 @@ def reliability_test_page():
 
 
 # UPDATED - Extra 2: Active users in sessions
-@app.get("/sessions")
+@app.route("/sessions", methods=["GET", "POST"])
 def sessions_page():
+    user = _require_auth()
+    if not isinstance(user, dict):
+        return user  # Redirect to login
+
     client_id = _client_session_id()
-    start_session(client_id)
+    start_session(client_id, user.get("username"), user.get("role"))
+
     session_data = get_session(client_id)
     recent_queries = get_history(limit=5)
     mongo_status = not _mongo_unreachable()
     buf_count = _buf_count()
     stg_count = _staging_count()
+
     ctx = _base_context()
+    ctx["user"] = user
+
+    if user.get("role") == "developer":
+        try:
+            with open("session_store.json", "r", encoding="utf-8") as f:
+                session_store = json.load(f)
+            all_sessions = list(session_store.get("sessions", {}).values())
+        except Exception:
+            all_sessions = []
+
+        ctx.update({
+            "all_sessions": all_sessions,
+            "is_developer": True,
+        })
+
     ctx.update({
         "page_title": "Active Sessions",
         "session_data": session_data,
@@ -1661,10 +1996,93 @@ def sessions_page():
     return render_template("sessions.html", **ctx)
 
 
+@app.route("/users", methods=["GET", "POST"])
+def users_page():
+    user = _require_auth()
+    if not isinstance(user, dict):
+        return user
+    if user.get("role") != "developer":
+        return redirect("/")
+
+    ctx = _base_context()
+    ctx["user"] = user
+    ctx["create_user_message"] = ""
+    ctx["create_user_error"] = ""
+    ctx["manage_user_message"] = ""
+    ctx["manage_user_error"] = ""
+
+    if request.method == "POST":
+        action = request.form.get("action", "create_user")
+        if action == "create_user":
+            new_username = request.form.get("new_username", "").strip()
+            new_password = request.form.get("new_password", "").strip()
+            confirm_password = request.form.get("confirm_password", "").strip()
+            new_role = request.form.get("new_role", "user")
+
+            if not new_username or not new_password:
+                ctx["create_user_error"] = "Username and password are required."
+            elif new_password != confirm_password:
+                ctx["create_user_error"] = "Passwords do not match."
+            elif len(new_password) < 6:
+                ctx["create_user_error"] = "Password must be at least 6 characters long."
+            else:
+                success, message = register_user(new_username, new_password, new_role)
+                if success:
+                    ctx["create_user_message"] = message
+                else:
+                    ctx["create_user_error"] = message
+        elif action == "update_user":
+            edit_username = request.form.get("edit_username", "").strip()
+            edit_password = request.form.get("edit_password", "").strip()
+            edit_role = request.form.get("edit_role", "user")
+
+            if not edit_username:
+                ctx["manage_user_error"] = "Select a user to update."
+            elif edit_username == user.get("username") and edit_role != user.get("role"):
+                ctx["manage_user_error"] = "You cannot change your own role while logged in."
+            else:
+                password_to_update = edit_password if edit_password else None
+                success, message = update_user(edit_username, password_to_update, edit_role)
+                if success:
+                    ctx["manage_user_message"] = message
+                else:
+                    ctx["manage_user_error"] = message
+        elif action == "delete_user":
+            delete_username = request.form.get("edit_username", "").strip()
+            if not delete_username:
+                ctx["manage_user_error"] = "Select a user to delete."
+            elif delete_username == user.get("username"):
+                ctx["manage_user_error"] = "You cannot delete your own account while logged in."
+            else:
+                success, message = delete_user(delete_username)
+                if success:
+                    ctx["manage_user_message"] = message
+                    try:
+                        delete_sessions_for_user(delete_username)
+                    except Exception:
+                        pass
+                else:
+                    ctx["manage_user_error"] = message
+
+    all_users = get_all_users()
+    ctx.update({
+        "page_title": "Users",
+        "all_users": all_users,
+        "is_developer": True,
+    })
+    return render_template("users.html", **ctx)
+
+
 @app.get("/query-history")
 def query_history_page():
-    history = get_history(limit=100)
+    user = _require_auth()
+    if not isinstance(user, dict):
+        return user  # Redirect to login
+
+    all_history = get_history(limit=100)
+    history = [h for h in all_history if h.get("username") == user["username"]]
     ctx = _base_context()
+    ctx["user"] = user
     ctx.update({
         "page_title": "Query History",
         "history": history,
@@ -1675,14 +2093,16 @@ def query_history_page():
 
 @app.get("/api/history")
 def api_history():
-    history = get_history(limit=100)
+    user = _require_auth()
+    if not isinstance(user, dict):
+        return {"error": "Authentication required"}, 401
+
+    all_history = get_history(limit=100)
+    history = [h for h in all_history if h.get("username") == user["username"]]
     return {"history": history, "total_count": len(history)}
 
 
-@app.post("/query-history/clear")
-def clear_query_history():
-    clear_history()
-    return redirect("/query-history")
+# Removed: Clear History route
 
 
 # NEW - Extra 7: Export CSV Route
@@ -1770,7 +2190,12 @@ def records_page():
     """
     Unified records browser: all records across entities, with search + pagination.
     """
+    user = _require_auth()
+    if not isinstance(user, dict):
+        return user  # Redirect to login
+
     ctx = _base_context()
+    ctx["user"] = user
     if not ctx["meta"]:
         return render_template("records.html", **ctx, error="Schema not registered.")
 

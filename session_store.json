@@ -1,40 +1,20 @@
 {
   "sessions": {
-    "legacy": {
-      "session_id": "812c51b9-5981-4898-9243-592ddc967adf",
-      "started_at": "2026-04-16T19:22:39.534294",
-      "last_active": "2026-04-16T20:09:22.055004",
-      "query_count": 17
+    "b64817a5-842f-4baf-bc79-94e36f3e81df": {
+      "session_id": "1f140bc8-3c69-4f9a-bd05-29e5b61a5aa8",
+      "started_at": "2026-04-18T00:19:00.624486",
+      "last_active": "2026-04-18T00:19:00.624522",
+      "query_count": 0,
+      "username": "admin",
+      "user_role": "developer"
     },
-    "aa51dc48-aedd-4603-9eb0-5d54d83fff52": {
-      "session_id": "ffc818d2-ac0e-40c0-87de-26ac724b69f1",
-      "started_at": "2026-04-16T20:11:38.483180",
-      "last_active": "2026-04-16T21:28:07.849797",
-      "query_count": 102
-    },
-    "4a3ed504-a2e9-4997-9ac5-a76a0c50b94d": {
-      "session_id": "0600b6d7-4ec5-4064-8544-0e1dd80fdfaf",
-      "started_at": "2026-04-16T20:12:02.462441",
-      "last_active": "2026-04-16T21:12:57.468180",
-      "query_count": 14
-    },
-    "bb834928-1661-4bdd-a657-4a6068a1d426": {
-      "session_id": "1348e022-7777-4174-8138-66b97e290e6b",
-      "started_at": "2026-04-17T19:04:08.790367",
-      "last_active": "2026-04-17T19:04:08.790367",
-      "query_count": 0
-    },
-    "1f837aaf-1894-4a52-89c8-a73ee8b5b57b": {
-      "session_id": "5c43c988-d7bd-47df-87b5-d11ceb3fae0d",
-      "started_at": "2026-04-17T19:59:59.420739",
-      "last_active": "2026-04-17T21:29:58.740688",
-      "query_count": 0
-    },
-    "ba881168-cdab-49e4-b41c-3e7809d52643": {
-      "session_id": "dcc652b4-a962-4fdf-b9ad-4946d17209db",
-      "started_at": "2026-04-17T12:10:14.638522",
-      "last_active": "2026-04-17T12:19:40.144356",
-      "query_count": 2
+    "d73a65da-5e46-4f4f-8a43-9edac177c30c": {
+      "session_id": "87e3cdd9-1617-4825-a3de-0778075c8b18",
+      "started_at": "2026-04-18T00:24:50.046115",
+      "last_active": "2026-04-18T00:24:50.046204",
+      "query_count": 0,
+      "username": "heet",
+      "user_role": "user"
     }
   }
 }
