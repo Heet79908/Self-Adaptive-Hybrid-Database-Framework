@@ -128,7 +128,7 @@ before you run Phase 2 ingestion.
 
 ```bash
 # In a separate terminal window:
-python simulation_code.py
+uvicorn simulation_code:app --reload
 ```
 
 The server starts at: `http://localhost:8000`

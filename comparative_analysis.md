@@ -1,6 +1,6 @@
 # Comparative Analysis: Hybrid Framework vs Direct Database Access
 
-**Generated:** 2026-04-17T20:19:49.821459
+**Generated:** 2026-04-18T09:38:30.174694
 
 ---
 
@@ -16,7 +16,7 @@ Every operation through the framework goes through the following steps:
 
 ```
 Client request
-→ Load metadata_store.json (0.30 ms)
+→ Load metadata_store.json (0.43 ms)
 → Route fields to backends
 → Execute SQL query (if needed)
 → Execute MongoDB query (if needed)
@@ -36,25 +36,25 @@ Direct access skips all of this and talks to one backend only.
 
 | Method | Latency (ms) | vs Direct SQL |
 |--------|-------------|---------------|
-| **Framework (Logical Query)** | `85.61` | `401.7x` |
-| Direct SQL | `0.21` | baseline |
-| Direct MongoDB | `2.95` | `13.9x` |
+| **Framework (Logical Query)** | `82.25` | `373.7x` |
+| Direct SQL | `0.22` | baseline |
+| Direct MongoDB | `2.23` | `10.1x` |
 
 ### 2b. All Records Retrieval
 
 | Method | Latency (ms) | vs Direct SQL |
 |--------|-------------|---------------|
-| **Framework (Logical Query)** | `182.81` | `111.9x` |
-| Direct SQL | `1.63` | baseline |
-| Direct MongoDB | `8.34` | `5.1x` |
+| **Framework (Logical Query)** | `267.23` | `288.5x` |
+| Direct SQL | `0.93` | baseline |
+| Direct MongoDB | `7.82` | `8.4x` |
 
 ### 2c. Specific Fields Only
 
 | Method | Latency (ms) | vs Direct SQL |
 |--------|-------------|---------------|
-| **Framework (Logical Query)** | `20.91` | `98.1x` |
-| Direct SQL | `0.21` | baseline |
-| Direct MongoDB | `2.95` | `13.9x` |
+| **Framework (Logical Query)** | `9.29` | `42.2x` |
+| Direct SQL | `0.22` | baseline |
+| Direct MongoDB | `2.23` | `10.1x` |
 
 ---
 
@@ -62,9 +62,9 @@ Direct access skips all of this and talks to one backend only.
 
 | Method | Latency (ms) | vs Direct SQL |
 |--------|-------------|---------------|
-| **Framework (Coordinated Update)** | `588.76` | `33.8x` |
-| Direct SQL UPDATE | `17.40` | baseline |
-| Direct MongoDB updateOne | `3.11` | `0.2x` |
+| **Framework (Coordinated Update)** | `631.12` | `39.7x` |
+| Direct SQL UPDATE | `15.89` | baseline |
+| Direct MongoDB updateOne | `2.84` | `0.2x` |
 
 ---
 
@@ -72,12 +72,12 @@ Direct access skips all of this and talks to one backend only.
 
 | Component | Time (ms) | % of Framework Total |
 |-----------|-----------|----------------------|
-| Direct SQL insert | `18.63` | `10.3%` |
-| Direct MongoDB insert | `6.65` | `3.7%` |
-| Metadata load overhead | `0.30` | `0.2%` |
-| Coordination logic | `155.70` | `85.9%` |
-| **Framework total** | `181.28` | 100% |
-| Overhead over direct | `156.00` | `617.1%` |
+| Direct SQL insert | `16.42` | `8.8%` |
+| Direct MongoDB insert | `6.56` | `3.5%` |
+| Metadata load overhead | `0.43` | `0.2%` |
+| Coordination logic | `164.06` | `87.5%` |
+| **Framework total** | `187.47` | 100% |
+| Overhead over direct | `164.49` | `716.0%` |
 
 ---
 
@@ -87,17 +87,17 @@ Direct access skips all of this and talks to one backend only.
 
 | Batch Size | Framework (ops/sec) |
 |------------|---------------------|
-| 10 | 6 |
-| 25 | 6 |
-| 50 | 7 |
-| 100 | 6 |
-| 200 | 6 |
+| 10 | 4 |
+| 25 | 4 |
+| 50 | 4 |
+| 100 | 4 |
+| 200 | 4 |
 
 ### 5b. Write Throughput
 
 | Method | Throughput (ops/sec) |
 |--------|----------------------|
-| Framework (coordinated insert) | `5` |
+| Framework (coordinated insert) | `4` |
 
 ---
 
@@ -116,17 +116,17 @@ Direct access skips all of this and talks to one backend only.
 
 | Operation | Overhead Factor | Primary Cause |
 |-----------|----------------|---------------|
-| Single record read | `401.7x` vs SQL | Metadata load + routing + merge |
-| All records read | `111.9x` vs SQL | Merge scales with record count |
-| Insert | `617.1%` over direct | Validation + 2PC + snapshot |
-| Update | `33.8x` vs SQL | Delete-then-insert with snapshot |
+| Single record read | `373.7x` vs SQL | Metadata load + routing + merge |
+| All records read | `288.5x` vs SQL | Merge scales with record count |
+| Insert | `716.0%` over direct | Validation + 2PC + snapshot |
+| Update | `39.7x` vs SQL | Delete-then-insert with snapshot |
 
 ---
 
 ## 8. Conclusion
 
 The hybrid framework introduces measurable latency overhead —
-`617.1%` for inserts and `401.7x` for single-record reads —
+`716.0%` for inserts and `373.7x` for single-record reads —
 compared to direct database access. This cost covers abstraction,
 safety (automatic cross-database rollback), and flexibility
 (metadata-driven routing without code changes).

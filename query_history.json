@@ -247,5 +247,1239 @@
     "ip_address": "10.7.23.165",
     "username": "admin",
     "user_role": "developer"
+  },
+  {
+    "id": 13,
+    "operation": "insert",
+    "status": "SUCCESS",
+    "message": "Insert completed",
+    "duration_ms": 1020.7977294921875,
+    "query_payload": {
+      "data": {
+        "customer_id": 99999,
+        "name": "Alice",
+        "email": "alice@example.com",
+        "age": "wow"
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:02:33.006181",
+    "session_id": "bb834928-1661-4bdd-a657-4a6068a1d426",
+    "ip_address": "127.0.0.1",
+    "username": "heet",
+    "user_role": "user"
+  },
+  {
+    "id": 14,
+    "operation": "read",
+    "status": "FAILED",
+    "message": "Operation failed. Please verify input and backend availability.",
+    "duration_ms": 0,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 99999
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:04:02.754214",
+    "session_id": "bb834928-1661-4bdd-a657-4a6068a1d426",
+    "ip_address": "127.0.0.1",
+    "username": "heet",
+    "user_role": "user"
+  },
+  {
+    "id": 15,
+    "operation": "insert",
+    "status": "SUCCESS",
+    "message": "Insert completed",
+    "duration_ms": 315.0780200958252,
+    "query_payload": {
+      "data": {
+        "customer_id": 1,
+        "name": "Alice1",
+        "email": "alice1@example.com",
+        "age": "wow"
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:05:39.181052",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 16,
+    "operation": "read",
+    "status": "FAILED",
+    "message": "Operation failed. Please verify input and backend availability.",
+    "duration_ms": 0,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 99999
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:08:10.238462",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 17,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 124.09210205078125,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:08:34.536332",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 18,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "Update coordination error: Field 'age' expects int, got str ('wow').",
+    "duration_ms": 142.27843284606934,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:16:20.569467",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 19,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 160.23969650268555,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "name": "Alice Updated"
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:06.138102",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 20,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 197.72100448608398,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:06.437204",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 21,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 151.7784595489502,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "name": "Alice Updated"
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:06.703088",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 22,
+    "operation": "delete",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 148.698091506958,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:10.832270",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 23,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 251.57809257507324,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:11.179818",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 24,
+    "operation": "delete",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 137.98141479492188,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:11.420195",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 25,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 151.07107162475586,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:11.704130",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 26,
+    "operation": "delete",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 172.9450225830078,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:11.983551",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 27,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 178.82251739501953,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:12.303373",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 28,
+    "operation": "delete",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 172.67441749572754,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:12.572272",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 29,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 174.40342903137207,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:12.874847",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 30,
+    "operation": "delete",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 154.1135311126709,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:13.127536",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 31,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 179.74185943603516,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:13.441347",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 32,
+    "operation": "delete",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 163.8495922088623,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:13.731297",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 33,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 208.15753936767578,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:14.122488",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 34,
+    "operation": "delete",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 253.10349464416504,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:14.471510",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 35,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 206.92753791809082,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:14.766138",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 36,
+    "operation": "delete",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 254.4569969177246,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:15.119067",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 37,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 171.62799835205078,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:15.416802",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 38,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 113.12007904052734,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:58:56.740437",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 39,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 194.83041763305664,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:56.999464",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 40,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 132.69853591918945,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:58:57.240260",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 41,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 160.10022163391113,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:57.585315",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 42,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 140.55871963500977,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:58:57.846497",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 43,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 146.99959754943848,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:58.150703",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 44,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 132.7357292175293,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:58:58.402514",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 45,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 218.1718349456787,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:58.710602",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 46,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 182.7676296234131,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:58:59.016806",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 47,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 150.66289901733398,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:59.356027",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 48,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 112.6563549041748,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:58:59.605721",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 49,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 149.42502975463867,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:58:59.901693",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 50,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 144.81186866760254,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:59:00.136245",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 51,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 148.81253242492676,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:59:00.416574",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 52,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 110.49413681030273,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:59:00.639850",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 53,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 147.98259735107422,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:59:00.935639",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 54,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 153.36966514587402,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:59:01.186541",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 55,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 291.86344146728516,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:59:01.649616",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 56,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 174.08204078674316,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:59:01.923221",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 57,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 143.71180534362793,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:59:02.186322",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 58,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 126.52969360351562,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:59:02.417224",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 59,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 197.40939140319824,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:59:02.749104",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 60,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 98.0987548828125,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:59:02.952788",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 61,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 172.97792434692383,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:59:03.253981",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 62,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 127.54464149475098,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:59:03.485317",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 63,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 148.69976043701172,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:59:03.780236",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 64,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 112.93649673461914,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:59:03.985911",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 65,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 172.86372184753418,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:59:04.286805",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 66,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 115.10705947875977,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:59:04.504092",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 67,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 171.2968349456787,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:59:04.837151",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 68,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 123.13580513000488,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T08:59:05.076044",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 69,
+    "operation": "update",
+    "status": "FAILED",
+    "message": "No record found for customer_id=99999.",
+    "duration_ms": 144.1195011138916,
+    "query_payload": {
+      "where": {
+        "customer_id": 99999
+      },
+      "data": {
+        "age": 12
+      }
+    },
+    "result_count": 0,
+    "timestamp": "2026-04-18T08:59:05.339457",
+    "session_id": "9a3c391e-215f-420f-9d2d-94dc1f874ec5",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 70,
+    "operation": "read",
+    "status": "SUCCESS",
+    "message": "Query executed",
+    "duration_ms": 107.02085494995117,
+    "query_payload": {
+      "operation": "read",
+      "fields": [
+        "*"
+      ],
+      "where": {
+        "customer_id": 17989
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T09:18:55.908760",
+    "session_id": "84f94898-0768-4d2d-96c6-6da33a034f60",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
+  },
+  {
+    "id": 71,
+    "operation": "insert",
+    "status": "SUCCESS",
+    "message": "Insert completed",
+    "duration_ms": 302.5665283203125,
+    "query_payload": {
+      "data": {
+        "customer_id": 99999,
+        "name": "Alice",
+        "email": "alice@example.com"
+      }
+    },
+    "result_count": 1,
+    "timestamp": "2026-04-18T09:22:18.187254",
+    "session_id": "84f94898-0768-4d2d-96c6-6da33a034f60",
+    "ip_address": "127.0.0.1",
+    "username": "admin",
+    "user_role": "developer"
   }
 ]

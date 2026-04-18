@@ -1,6 +1,6 @@
 # Hybrid Database Framework — Performance Evaluation Report
 
-**Generated:** 2026-04-17T19:37:50.921293
+**Generated:** 2026-04-18T09:27:23.239744
 
 ---
 
@@ -8,9 +8,9 @@
 
 | Operation | Avg Time |
 |-----------|----------|
-| Load `metadata_store.json` from disk | `0.297` ms |
-| Single field classification lookup | `0.000383` ms |
-| Wildcard field expansion | `0.0077` ms |
+| Load `metadata_store.json` from disk | `0.432` ms |
+| Single field classification lookup | `0.000428` ms |
+| Wildcard field expansion | `0.0045` ms |
 
 ---
 
@@ -18,11 +18,11 @@
 
 | Component | Avg Time (ms) |
 |-----------|--------------|
-| Direct SQL insert | `18.63` |
-| Direct MongoDB insert | `6.65` |
-| Combined direct (SQL + Mongo) | `25.28` |
-| Framework coordinated insert | `181.28` |
-| **Coordination overhead** | **`156.00`** (`617.1`%) |
+| Direct SQL insert | `16.42` |
+| Direct MongoDB insert | `6.56` |
+| Combined direct (SQL + Mongo) | `22.98` |
+| Framework coordinated insert | `187.47` |
+| **Coordination overhead** | **`164.49`** (`716.0`%) |
 
 ---
 
@@ -30,7 +30,7 @@
 
 | Metric | Value |
 |--------|-------|
-| Avg ingestion time per record | `194.27` ms |
+| Avg ingestion time per record | `193.26` ms |
 
 ---
 
@@ -40,25 +40,25 @@
 
 | Method | Latency (ms) |
 |--------|-------------|
-| Framework | `85.61` |
-| Direct SQL | `0.21` |
-| Direct MongoDB | `2.95` |
+| Framework | `82.25` |
+| Direct SQL | `0.22` |
+| Direct MongoDB | `2.23` |
 
 ### 4b. All Records Read
 
 | Method | Latency (ms) |
 |--------|-------------|
-| Framework | `182.81` |
-| Direct SQL | `1.63` |
-| Direct MongoDB | `8.34` |
+| Framework | `267.23` |
+| Direct SQL | `0.93` |
+| Direct MongoDB | `7.82` |
 
 ### 4c. Update Latency
 
 | Method | Latency (ms) |
 |--------|-------------|
-| Framework | `588.76` |
-| Direct SQL | `17.40` |
-| Direct MongoDB | `3.11` |
+| Framework | `631.12` |
+| Direct SQL | `15.89` |
+| Direct MongoDB | `2.84` |
 
 ---
 
@@ -68,17 +68,17 @@
 
 | Batch Size | Ops / sec |
 |-----------|-----------|
-| 10 | 6 |
-| 25 | 6 |
-| 50 | 7 |
-| 100 | 6 |
-| 200 | 6 |
+| 10 | 4 |
+| 25 | 4 |
+| 50 | 4 |
+| 100 | 4 |
+| 200 | 4 |
 
 ### 5b. Write Throughput
 
 | Metric | Value |
 |--------|-------|
-| Framework writes/sec | `5` |
+| Framework writes/sec | `4` |
 
 ---
 
@@ -96,9 +96,9 @@
 ## 7. Key Observations
 
 1. **Abstraction overhead is measurable but justified**: The framework adds
-   `156.0` ms per insert for atomic cross-backend coordination.
+   `164.5` ms per insert for atomic cross-backend coordination.
 
-2. **Metadata load cost is amortised**: At `0.30` ms per load,
+2. **Metadata load cost is amortised**: At `0.43` ms per load,
    frequent requests should cache the metadata dict in memory.
 
 3. **Read overhead is dominated by cross-backend merge**: A single logical read

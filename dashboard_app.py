@@ -130,12 +130,6 @@ def _load_meta() -> dict | None:
 
 
 def _strip_internal(obj: Any):
-    """
-    Recursively remove internal keys from any dict or list before
-    sending to the frontend.
-    Keys to strip: _id, unknown_top, discarded, received_at,
-    storage_backend, storage_detail, key_management, confidence
-    """
     if isinstance(obj, dict):
         clean: dict[str, Any] = {}
         for k, v in obj.items():
@@ -189,7 +183,6 @@ def _logical_entities(meta: dict | None) -> list[dict]:
 def _mongo_unreachable() -> bool:
     try:
         from pymongo import MongoClient
-
         client = MongoClient(serverSelectionTimeoutMS=1200)
         client.admin.command("ping")
         client.close()
@@ -199,7 +192,6 @@ def _mongo_unreachable() -> bool:
 
 
 def _buf_count() -> int:
-    """Return the number of records currently in the MongoDB buffer store."""
     try:
         from buffer_store import count as buffer_count_func
         return buffer_count_func()
@@ -208,7 +200,6 @@ def _buf_count() -> int:
 
 
 def _staging_count() -> int:
-    """Return the number of records currently in the staging buffer."""
     try:
         from buffer_store import staging_count as staging_count_func
         return staging_count_func()
@@ -217,34 +208,34 @@ def _staging_count() -> int:
 
 
 def _base_context() -> dict:
-  _client_session_id()
-  meta = _load_meta()
-  ready = meta is not None
-  dev_mode = _developer_mode_enabled()
-  user = _get_current_user()
+    _client_session_id()
+    meta = _load_meta()
+    ready = meta is not None
+    dev_mode = _developer_mode_enabled()
+    user = _get_current_user()
 
-  total_records = 0
-  total_fields = 0
-  if meta:
-    total_records = int(meta.get("total_records", 0))
-    total_fields = sum(
-      1
-      for field_data in meta.get("fields", {}).values()
-      if field_data.get("level") == 0
-    )
+    total_records = 0
+    total_fields = 0
+    if meta:
+        total_records = int(meta.get("total_records", 0))
+        total_fields = sum(
+            1
+            for field_data in meta.get("fields", {}).values()
+            if field_data.get("level") == 0
+        )
 
-  return {
-    "meta": meta,
-    "schema_ready": ready,
-    "schema_status": "Registered" if meta else "Not Registered",
-    "system_ready": "Yes" if ready else "No",
-    "developer_mode": dev_mode,
-    "current_path": request.path,
-    "total_records": total_records,
-    "total_fields": total_fields,
-    "schema_warning": (SCHEMA_WARNING_TEXT if not ready else ""),
-    "user": user,
-  }
+    return {
+        "meta": meta,
+        "schema_ready": ready,
+        "schema_status": "Registered" if meta else "Not Registered",
+        "system_ready": "Yes" if ready else "No",
+        "developer_mode": dev_mode,
+        "current_path": request.path,
+        "total_records": total_records,
+        "total_fields": total_fields,
+        "schema_warning": (SCHEMA_WARNING_TEXT if not ready else ""),
+        "user": user,
+    }
 
 
 def _routing_map_rows(meta: dict | None) -> list[dict[str, Any]]:
@@ -282,12 +273,8 @@ def _routing_map_rows(meta: dict | None) -> list[dict[str, Any]]:
 
     return rows
 
-# NEW - Extra 4: Data Distribution Summary
+
 def _data_distribution(meta: dict | None) -> dict:
-    """
-    Returns field counts grouped by logical storage category.
-    Does NOT reveal backend names - uses logical categories.
-    """
     if not meta:
         return {}
 
@@ -321,72 +308,72 @@ def _data_distribution(meta: dict | None) -> dict:
         "total": total,
     }
 
+
 def _safe_json_text(raw: str, fallback: str) -> str:
-  """Return sanitized JSON text for UI echo; fallback when parsing fails."""
-  try:
-    parsed = loads_strict_json(raw)
-  except Exception:
-    return fallback
-  return json.dumps(_strip_internal(parsed), indent=2, ensure_ascii=True)
+    try:
+        parsed = loads_strict_json(raw)
+    except Exception:
+        return fallback
+    return json.dumps(_strip_internal(parsed), indent=2, ensure_ascii=True)
 
 
 def _parse_positive_int(raw: str, default: int) -> int:
-  try:
-    value = int(raw)
-  except Exception:
-    return default
-  return value if value > 0 else default
+    try:
+        value = int(raw)
+    except Exception:
+        return default
+    return value if value > 0 else default
 
 
 def _reliability_group_map() -> dict[str, dict[str, Any]]:
-  return {
-    "A": {
-      "title": "Failure Recovery",
-      "tests": [
-        ("Insert rollback leaves no residue", test_atomic_insert_mongo_fail_no_residue),
-        ("Delete rollback restores prior SQL state", test_atomic_delete_mongo_fail_restores_sql),
-        ("Update fallback restores prior snapshot", test_atomic_update_insert_fail_snapshot_restore),
-        ("Rollback status flag contract", test_api_contract_rolled_back_flag),
-      ],
-    },
-    "C": {
-      "title": "Data Integrity",
-      "tests": [
-        ("Duplicate insert rejected", test_consistency_duplicate_insert_rejected),
-        ("Unknown update data rejected", test_consistency_unknown_update_data_rejected),
-        ("Unknown where-field rejected", test_consistency_unknown_where_rejected),
-        ("Mixed-key bulk delete aborts", test_consistency_bulk_delete_mixed_keys_aborts_all),
-      ],
-    },
-    "I": {
-      "title": "Concurrent Safety",
-      "tests": [
-        ("Duplicate-insert race repeated", test_isolation_duplicate_insert_race_repeated),
-        ("Update/delete race handling", test_isolation_update_delete_race),
-        ("Parallel unique inserts", test_isolation_parallel_unique_inserts),
-      ],
-    },
-    "D": {
-      "title": "Persistence",
-      "tests": [
-        ("Data survives reader restart", test_durability_reopen_reader),
-      ],
-    },
-  }
+    return {
+        "A": {
+            "title": "Failure Recovery",
+            "tests": [
+                ("Insert rollback leaves no residue", test_atomic_insert_mongo_fail_no_residue),
+                ("Delete rollback restores prior SQL state", test_atomic_delete_mongo_fail_restores_sql),
+                ("Update fallback restores prior snapshot", test_atomic_update_insert_fail_snapshot_restore),
+                ("Rollback status flag contract", test_api_contract_rolled_back_flag),
+            ],
+        },
+        "C": {
+            "title": "Data Integrity",
+            "tests": [
+                ("Duplicate insert rejected", test_consistency_duplicate_insert_rejected),
+                ("Unknown update data rejected", test_consistency_unknown_update_data_rejected),
+                ("Unknown where-field rejected", test_consistency_unknown_where_rejected),
+                ("Mixed-key bulk delete aborts", test_consistency_bulk_delete_mixed_keys_aborts_all),
+            ],
+        },
+        "I": {
+            "title": "Concurrent Safety",
+            "tests": [
+                ("Duplicate-insert race repeated", test_isolation_duplicate_insert_race_repeated),
+                ("Update/delete race handling", test_isolation_update_delete_race),
+                ("Parallel unique inserts", test_isolation_parallel_unique_inserts),
+            ],
+        },
+        "D": {
+            "title": "Persistence",
+            "tests": [
+                ("Data survives reader restart", test_durability_reopen_reader),
+            ],
+        },
+    }
 
 
 def _reliability_sections(group_map: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
-  ordered = []
-  for key in ("A", "C", "I", "D"):
-    info = group_map[key]
-    ordered.append(
-      {
-        "code": key,
-        "title": info["title"],
-        "tests": [name for name, _ in info["tests"]],
-      }
-    )
-  return ordered
+    ordered = []
+    for key in ("A", "C", "I", "D"):
+        info = group_map[key]
+        ordered.append(
+            {
+                "code": key,
+                "title": info["title"],
+                "tests": [name for name, _ in info["tests"]],
+            }
+        )
+    return ordered
 
 
 TEMPLATES = {
@@ -538,8 +525,6 @@ TEMPLATES = {
         <a href=\"/routing-map\" class=\"{{ 'active' if current_path == '/routing-map' else '' }}\">Routing Map</a>
       {% endif %}
       <a href=\"/reliability-test\" class=\"{{ 'active' if current_path == '/reliability-test' else '' }}\">Reliability Tests</a>
-
-      <!-- User info and logout -->
       <div style=\"margin-left: auto; display: flex; align-items: center; gap: 12px;\">
         <span style=\"font-size: 0.9rem; color: #666;\">
           {{ user.username }} ({{ user.role }})
@@ -603,7 +588,7 @@ TEMPLATES = {
   <div class=\"panel\">
     <h2>Query Statistics</h2>
     {% if total_queries == 0 %}
-      <p class=\"hint\">No queries run yet. 
+      <p class=\"hint\">No queries run yet.
       Use the Query Runner to get started.</p>
     {% else %}
       <table>
@@ -627,8 +612,6 @@ TEMPLATES = {
     </p>
   </div>
 
-
-  <!-- NEW - Extra 4: Data Distribution Summary -->
   {% if distribution and distribution.total > 0 %}
   <div class=\"panel\">
     <h2>Field Distribution</h2>
@@ -655,7 +638,7 @@ TEMPLATES = {
   {% endif %}
 {% endblock %}
 """,
-"entities.html": """
+    "entities.html": """
 {% extends \"base.html\" %}
 {% block content %}
   <h1>Logical Entities</h1>
@@ -706,7 +689,6 @@ TEMPLATES = {
         <a href=\"/records?page=1\" style=\"color:var(--link);\">Clear</a>
       {% endif %}
     </form>
-
     <a href=\"/export/query/json\" style=\"color:var(--link);\">⬇ Export JSON</a>
     <a href=\"/export/entities/all/csv\" style=\"color:var(--link);\">⬇ Export CSV</a>
   </div>
@@ -715,7 +697,7 @@ TEMPLATES = {
     <div class=\"banner\">{{ error }}</div>
   {% else %}
     <p class=\"hint\">
-      Showing {{ records|length }} of {{ total_count }} record(s) 
+      Showing {{ records|length }} of {{ total_count }} record(s)
       — Page {{ page }} of {{ total_pages }}
     </p>
 
@@ -761,16 +743,13 @@ TEMPLATES = {
         </table>
       </div>
 
-      <!-- Pagination -->
       <div style=\"display:flex; gap:12px; margin-top:12px; align-items:center;\">
         {% if has_prev %}
           <a href=\"/records?page={{ page - 1 }}{% if search %}&search={{ search }}{% endif %}\">← Previous</a>
         {% else %}
           <span style=\"color:#999;\">← Previous</span>
         {% endif %}
-
         <span class=\"hint\">Page {{ page }} / {{ total_pages }}</span>
-
         {% if has_next %}
           <a href=\"/records?page={{ page + 1 }}{% if search %}&search={{ search }}{% endif %}\">Next →</a>
         {% else %}
@@ -889,22 +868,18 @@ TEMPLATES = {
 {% extends "base.html" %}
 {% block content %}
   <h1>Reliability Test Suite</h1>
-
   <div class="panel">
     <h2>Run Grouped Tests</h2>
     <form method="post" enctype="application/x-www-form-urlencoded">
       <fieldset {% if not schema_ready %}disabled{% endif %}>
         <label for="race_rounds">Race rounds (used by I tests)</label>
         <input id="race_rounds" type="text" name="race_rounds" value="{{ race_rounds }}" />
-
         <label for="parallel_inserts">Parallel inserts (used by I tests)</label>
         <input id="parallel_inserts" type="text" name="parallel_inserts" value="{{ parallel_inserts }}" />
-
         <label style="display:flex; align-items:center; gap:8px; margin-top:6px; margin-bottom:10px;">
           <input type="checkbox" name="stop_on_failure" value="1" {% if stop_on_failure %}checked{% endif %} />
           Stop after first failed test
         </label>
-
         <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px;">
           {% for section in reliability_sections %}
             <button type="submit" name="test_group" value="{{ section.code }}">Run {{ section.title }}</button>
@@ -913,14 +888,10 @@ TEMPLATES = {
       </fieldset>
     </form>
   </div>
-
   <div class="panel">
     <h2>Available Sections</h2>
     <table>
-      <tr>
-        <th>Category</th>
-        <th>Tests</th>
-      </tr>
+      <tr><th>Category</th><th>Tests</th></tr>
       {% for section in reliability_sections %}
         <tr>
           <td><strong>{{ section.title }}</strong></td>
@@ -935,20 +906,14 @@ TEMPLATES = {
       {% endfor %}
     </table>
   </div>
-
   {% if message %}
     <p class="{{ 'status-success' if status == 'SUCCESS' else 'status-failed' }}">{{ status }}: {{ message }}</p>
   {% endif %}
-
   {% if results %}
     <div class="panel">
       <h2>Latest Run: {{ selected_group }} - {{ selected_group_title }}</h2>
       <table>
-        <tr>
-          <th>Test</th>
-          <th>Status</th>
-          <th>Details</th>
-        </tr>
+        <tr><th>Test</th><th>Status</th><th>Details</th></tr>
         {% for row in results %}
           <tr>
             <td>{{ row.name }}</td>
@@ -995,8 +960,6 @@ TEMPLATES = {
 {% extends \"base.html\" %}
 {% block content %}
   <h1>Active Sessions</h1>
-
-  <!-- Current User Info -->
   <div class=\"panel\">
     <h2>Current User</h2>
     <table>
@@ -1008,8 +971,6 @@ TEMPLATES = {
       <button type=\"submit\" style=\"background: #d32f2f; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer;\">Logout</button>
     </form>
   </div>
-
-  <!-- Current Session -->
   <div class=\"panel\">
     <h2>Current Session</h2>
     {% if session_data %}
@@ -1026,9 +987,7 @@ TEMPLATES = {
       <p class=\"hint\">No active session found.</p>
     {% endif %}
   </div>
-
   {% if is_developer %}
-  <!-- Developer View: All Sessions -->
   <div class=\"panel\">
     <h2>All Active Sessions</h2>
     {% if all_sessions %}
@@ -1056,8 +1015,6 @@ TEMPLATES = {
       <p class=\"hint\">No sessions found.</p>
     {% endif %}
   </div>
-
-  <!-- Developer View: All Users -->
   <div class=\"panel\">
     <h2>All Users</h2>
     {% if all_users %}
@@ -1084,7 +1041,6 @@ TEMPLATES = {
     {% endif %}
   </div>
   {% endif %}
-
   <div class=\"panel\">
     <h2>System Status</h2>
     <table>
@@ -1092,13 +1048,13 @@ TEMPLATES = {
       <tr>
         <th>MongoDB</th>
         <td class=\"{{ 'status-success' if mongo_status else 'status-failed' }}\">
-          {{ 'Connected \u2705' if mongo_status else 'Unavailable \u274c' }}
+          {{ 'Connected ✅' if mongo_status else 'Unavailable ❌' }}
         </td>
       </tr>
       <tr>
         <th>SQLite</th>
         <td class=\"{{ 'status-success' if schema_ready else 'status-failed' }}\">
-          {{ 'Connected \u2705' if schema_ready else 'Not initialized \u274c' }}
+          {{ 'Connected ✅' if schema_ready else 'Not initialized ❌' }}
         </td>
       </tr>
       <tr><th>MongoDB Buffer</th><td>{{ buffer_count }}</td></tr>
@@ -1129,7 +1085,7 @@ TEMPLATES = {
     {% else %}
       <p class=\"hint\">No queries recorded yet.</p>
     {% endif %}
-    <p><a href=\"/query-history\">View full query history \u2192</a></p>
+    <p><a href=\"/query-history\">View full query history →</a></p>
   </div>
 {% endblock %}
 """,
@@ -1137,7 +1093,6 @@ TEMPLATES = {
 {% extends \"base.html\" %}
 {% block content %}
   <h1>Users</h1>
-
   <div class=\"panel\">
     <h2>Create User</h2>
     {% if create_user_error %}
@@ -1169,7 +1124,6 @@ TEMPLATES = {
       <button type=\"submit\" style=\"width: fit-content;\">Create User</button>
     </form>
   </div>
-
   <div class=\"panel\">
     <h2>Update or Delete User</h2>
     {% if manage_user_error %}
@@ -1204,7 +1158,6 @@ TEMPLATES = {
       </div>
     </form>
   </div>
-
   <div class=\"panel\">
     <h2>All Users</h2>
     {% if all_users %}
@@ -1232,6 +1185,12 @@ TEMPLATES = {
   </div>
 {% endblock %}
 """,
+    # ── CHANGED: query_history.html ─────────────────────────────────────────
+    # Re-run logic:
+    #   read   → always show Re-run  (links to /query?replay=ID)
+    #   insert → show Re-run only when status == FAILED  (links to /insert?replay=ID)
+    #   update → always show Re-run  (links to /update?replay=ID)
+    #   delete → never show Re-run
     "query_history.html": """
 {% extends \"base.html\" %}
 {% block content %}
@@ -1276,6 +1235,10 @@ TEMPLATES = {
             <td>
               {% if entry.operation == 'read' %}
                 <a href=\"/query?replay={{ entry.id }}\" style=\"color:var(--link);\">Re-run</a>
+              {% elif entry.operation == 'insert' and entry.status == 'FAILED' %}
+                <a href=\"/insert?replay={{ entry.id }}\" style=\"color:var(--link);\">Re-run</a>
+              {% elif entry.operation == 'update' %}
+                <a href=\"/update?replay={{ entry.id }}\" style=\"color:var(--link);\">Re-run</a>
               {% endif %}
             </td>
           </tr>
@@ -1283,31 +1246,43 @@ TEMPLATES = {
         </tbody>
       </table>
     </div>
-    <!-- Removed: Clear History form -->
   {% endif %}
   <script>
     const historySocket = io();
     historySocket.on('connect', () => console.log('History page SocketIO connected'));
     historySocket.on('connect_error', (err) => console.error('History page SocketIO connection error:', err));
 
+    const rerunLink = (entry) => {
+      if (entry.operation === 'read') {
+        return `<a href="/query?replay=${entry.id}" style="color:var(--link);">Re-run</a>`;
+      }
+      if (entry.operation === 'insert' && entry.status === 'FAILED') {
+        return `<a href="/insert?replay=${entry.id}" style="color:var(--link);">Re-run</a>`;
+      }
+      if (entry.operation === 'update') {
+        return `<a href="/update?replay=${entry.id}" style="color:var(--link);">Re-run</a>`;
+      }
+      return '';
+    };
+
     const updateHistoryTable = (data) => {
       const tbody = document.getElementById('history-tbody');
       tbody.innerHTML = data.history.map(entry => `
-            <tr>
-              <td>${entry.id}</td>
-              <td>${entry.timestamp}</td>
-              <td>${entry.username || '-'}</td>
-              <td>${entry.user_role || '-'}</td>
-              <td>${entry.session_id ? entry.session_id.substring(0,8) : '-'}</td>
-              <td>${entry.ip_address || '-'}</td>
-              <td>${entry.operation.toUpperCase()}</td>
-              <td class="${entry.status === 'SUCCESS' ? 'status-success' : 'status-failed'}">${entry.status}</td>
-              <td>${entry.duration_ms.toFixed(1)}</td>
-              <td>${entry.result_count}</td>
-              <td>${entry.message.length > 60 ? entry.message.substring(0,60) + '...' : entry.message}</td>
-              <td>${entry.operation === 'read' ? '<a href="/query?replay=' + entry.id + '" style="color:var(--link);">Re-run</a>' : ''}</td>
-            </tr>
-          `).join('');
+        <tr>
+          <td>${entry.id}</td>
+          <td>${entry.timestamp}</td>
+          <td>${entry.username || '-'}</td>
+          <td>${entry.user_role || '-'}</td>
+          <td>${entry.session_id ? entry.session_id.substring(0,8) : '-'}</td>
+          <td>${entry.ip_address || '-'}</td>
+          <td>${entry.operation.toUpperCase()}</td>
+          <td class="${entry.status === 'SUCCESS' ? 'status-success' : 'status-failed'}">${entry.status}</td>
+          <td>${entry.duration_ms.toFixed(1)}</td>
+          <td>${entry.result_count}</td>
+          <td>${entry.message.length > 60 ? entry.message.substring(0,60) + '...' : entry.message}</td>
+          <td>${rerunLink(entry)}</td>
+        </tr>
+      `).join('');
       document.querySelector('.hint').textContent = `Showing ${data.total_count} recorded operations`;
     };
 
@@ -1319,7 +1294,6 @@ TEMPLATES = {
     };
 
     historySocket.on('dashboard_update', function() {
-      console.log('History page received dashboard_update event');
       fetchHistory();
     });
 
@@ -1415,13 +1389,26 @@ TEMPLATES = {
 setattr(app, "jinja_loader", DictLoader(TEMPLATES))
 
 
+@app.get("/debug/mongo-ping")
+def debug_mongo_ping():
+    try:
+        from pymongo import MongoClient
+        client = MongoClient(serverSelectionTimeoutMS=1200)
+        client.admin.command("ping")
+        client.close()
+        return {"ok": True, "target": "mongodb://localhost:27017"}
+    except Exception as e:
+        return {"ok": False, "target": "mongodb://localhost:27017", "error": str(e)}
+
+
+# ============================================================================
 # Authentication Routes
+# ============================================================================
+
 @app.get("/login")
 def login_page():
-    # If already logged in, redirect to home
     if _get_current_user():
         return redirect("/")
-
     return render_template("login.html", page_title="Login")
 
 
@@ -1431,15 +1418,16 @@ def login():
     password = request.form.get("password", "").strip()
 
     if not username or not password:
-        return render_template("login.html", page_title="Login", error="Username and password are required")
+        return render_template("login.html", page_title="Login",
+                               error="Username and password are required")
 
     success, user = authenticate_user(username, password)
     if not success or not user:
-        return render_template("login.html", page_title="Login", error="Invalid username or password")
+        return render_template("login.html", page_title="Login",
+                               error="Invalid username or password")
 
-    # Set authentication cookie
     response = redirect("/")
-    response.set_cookie("username", username, max_age=30 * 24 * 60 * 60)  # 30 days
+    response.set_cookie("username", username, max_age=30 * 24 * 60 * 60)
     return response
 
 
@@ -1457,11 +1445,15 @@ def logout():
     return response
 
 
+# ============================================================================
+# Home
+# ============================================================================
+
 @app.get("/")
 def home():
     user = _require_auth()
     if not isinstance(user, dict):
-        return user  # Redirect to login
+        return user
 
     client_id = _client_session_id()
     start_session(client_id, user.get("username"), user.get("role"))
@@ -1470,7 +1462,6 @@ def home():
     ctx["user"] = user
     mongo_down = _mongo_unreachable()
 
-    # Query statistics
     history = get_history(limit=200)
     total_queries = len(history)
     last_query_time = history[0].get("timestamp", "Never") if history else "Never"
@@ -1481,11 +1472,8 @@ def home():
     successes = sum(1 for e in history if e.get("status") == "SUCCESS")
     success_rate = round((successes / total_queries) * 100, 1) if total_queries > 0 else 0.0
 
-    # NEW - System health metrics
     buf_count = _buf_count()
     stg_count = _staging_count()
-
-    # NEW - Data distribution
     distribution = _data_distribution(ctx.get("meta"))
 
     ctx.update({
@@ -1503,21 +1491,22 @@ def home():
     return render_template("home.html", **ctx)
 
 
+# ============================================================================
+# Entities
+# ============================================================================
+
 @app.get("/entities")
 def entities():
     user = _require_auth()
     if not isinstance(user, dict):
-        return user  # Redirect to login
+        return user
 
     ctx = _base_context()
     ctx["user"] = user
-
-    ctx.update(
-        {
-            "page_title": "Logical Entities",
-            "entities": _logical_entities(ctx["meta"]),
-        }
-    )
+    ctx.update({
+        "page_title": "Logical Entities",
+        "entities": _logical_entities(ctx["meta"]),
+    })
     return render_template("entities.html", **ctx)
 
 
@@ -1531,25 +1520,30 @@ def routing_map_page():
     return render_template("routing_map.html", **ctx, **view)
 
 
-# UPDATED - Extra 5: Query replay handler
+# ============================================================================
+# Query — CHANGED: handles replay for read, insert (FAILED only), update
+# ============================================================================
+
 @app.route("/query", methods=["GET", "POST"])
 def query_page():
     user = _require_auth()
     if not isinstance(user, dict):
-        return user  # Redirect to login
+        return user
 
     ctx = _base_context()
     ctx["user"] = user
 
     default_query = '{"operation": "read", "fields": ["*"], "where": {"customer_id": 12345}}'
 
-    # NEW - Extra 5: Handle replay from history
     replay_id = request.args.get("replay", "").strip()
     if replay_id:
         try:
             all_history = get_history(limit=200)
-            match = next((e for e in all_history if str(e.get("id")) == replay_id), None)
-            if match and match.get("query_payload"):
+            match = next(
+                (e for e in all_history if str(e.get("id")) == replay_id), None
+            )
+            # Only replay read queries from this route
+            if match and match.get("query_payload") and match.get("operation") == "read":
                 default_query = json.dumps(match["query_payload"], indent=2)
         except Exception:
             pass
@@ -1580,33 +1574,38 @@ def query_page():
             start_time = time.time()
             results = execute_read(query, ctx["meta"])
             duration_ms = (time.time() - start_time) * 1000
-            safe_results  = _strip_internal(results)
+            safe_results = _strip_internal(results)
             if not safe_results:
                 view["status"] = "SUCCESS"
                 view["message"] = "No records found"
                 view["result_json"] = "[]"
-                try:
-                    log_query("read", "SUCCESS", "No records found", duration_ms, _strip_internal(query), 0, _client_session_id(), request.remote_addr, user.get("username"), user.get("role"))
-                    update_session_activity(_client_session_id())
-                except Exception:
-                    pass
-                socketio.emit("dashboard_update")
             else:
                 view["status"] = "SUCCESS"
                 view["message"] = "Query executed"
                 view["result_json"] = json.dumps(safe_results, indent=2, ensure_ascii=True)
-                try:
-                    log_query("read", "SUCCESS", "Query executed", duration_ms, _strip_internal(query), len(safe_results) if isinstance(safe_results, list) else 1, _client_session_id(), request.remote_addr, user.get("username"), user.get("role"))
-                    update_session_activity(_client_session_id())
-                except Exception:
-                    pass
-                socketio.emit("dashboard_update")
+            try:
+                log_query(
+                    "read", view["status"], view["message"], duration_ms,
+                    _strip_internal(query),
+                    len(safe_results) if isinstance(safe_results, list) else 1,
+                    _client_session_id(), request.remote_addr,
+                    user.get("username"), user.get("role"),
+                )
+                update_session_activity(_client_session_id())
+            except Exception:
+                pass
+            socketio.emit("dashboard_update")
 
         except Exception:
             view["status"] = "FAILED"
             view["message"] = "Operation failed. Please verify input and backend availability."
             try:
-                log_query("read", "FAILED", view["message"], 0, _strip_internal(query), 0, _client_session_id(), request.remote_addr, user.get("username"), user.get("role"))
+                log_query(
+                    "read", "FAILED", view["message"], 0,
+                    _strip_internal(query), 0,
+                    _client_session_id(), request.remote_addr,
+                    user.get("username"), user.get("role"),
+                )
                 update_session_activity(_client_session_id())
             except Exception:
                 pass
@@ -1614,11 +1613,13 @@ def query_page():
 
     return render_template("query.html", **ctx, **view)
 
+
+# ============================================================================
+# Records
+# ============================================================================
+
 @app.get("/records/inspect")
 def records_field_inspector():
-    """
-    Inspect a single record from the unified records view.
-    """
     ctx = _base_context()
     error = ""
     field_rows = []
@@ -1637,31 +1638,21 @@ def records_field_inspector():
         except ValueError:
             key_cast = key_value
         try:
-            query = {
-                "operation": "read",
-                "fields": ["*"],
-                "where": {global_key: key_cast},
-            }
+            query = {"operation": "read", "fields": ["*"], "where": {global_key: key_cast}}
             results = execute_read(query, meta)
             cleaned = _strip_internal(results)
             if isinstance(cleaned, list) and cleaned:
                 record = cleaned[0]
                 field_rows = sorted(
-                    [
-                        {
-                            "field": k,
-                            "value": v,
-                            "value_type": type(v).__name__,
-                        }
-                        for k, v in record.items()
-                    ],
+                    [{"field": k, "value": v, "value_type": type(v).__name__}
+                     for k, v in record.items()],
                     key=lambda x: x["field"],
                 )
         except Exception:
             error = "Failed to retrieve record."
 
     ctx.update({
-        "page_title": f"Record Inspector",
+        "page_title": "Record Inspector",
         "key_value": key_value,
         "global_key": global_key,
         "field_rows": field_rows,
@@ -1669,18 +1660,118 @@ def records_field_inspector():
     })
     return render_template("field_inspector.html", **ctx)
 
+
+# ============================================================================
+# Strict validation helpers
+# ============================================================================
+
+def _normalize_schema_type(type_name: Any) -> str:
+    try:
+        return str(type_name or "").strip().lower()
+    except Exception:
+        return ""
+
+
+def _schema_field_meta(meta: dict | None, field_name: str) -> dict | None:
+    try:
+        if not meta:
+            return None
+        return (meta.get("fields", {}) or {}).get(field_name)
+    except Exception:
+        return None
+
+
+def _is_value_of_type(expected_type: str, value: Any) -> bool:
+    if value is None:
+        return True
+    t = _normalize_schema_type(expected_type)
+    if t in ("int", "integer"):
+        return isinstance(value, int) and not isinstance(value, bool)
+    if t in ("float", "double", "number", "numeric"):
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if t in ("bool", "boolean"):
+        return isinstance(value, bool)
+    if t in ("str", "string", "text"):
+        return isinstance(value, str)
+    if t in ("array", "list"):
+        return isinstance(value, list)
+    if t in ("object", "dict", "map"):
+        return isinstance(value, dict)
+    return True
+
+
+def _validate_payload_strict(
+    meta: dict | None,
+    payload: Any,
+    *,
+    operation_label: str,
+    allow_unknown_fields: bool = True,
+) -> tuple[bool, str]:
+    if not meta:
+        return True, "OK"
+    if not isinstance(payload, dict):
+        return False, f"{operation_label} must be a JSON object."
+    for k, v in payload.items():
+        if k in INTERNAL_KEYS:
+            continue
+        fmeta = _schema_field_meta(meta, k)
+        if not fmeta:
+            if allow_unknown_fields:
+                continue
+            return False, f"Unknown field '{k}'."
+        if v is None and fmeta.get("not_null"):
+            return False, f"Field '{k}' is required (not null)."
+        expected = _normalize_schema_type(fmeta.get("type", ""))
+        if not _is_value_of_type(expected, v):
+            return False, f"Field '{k}' expects {expected}, got {type(v).__name__}."
+    return True, "OK"
+
+
+def _strict_fail(view: dict, ctx: dict, template_name: str, status: str, message: str):
+    view["status"] = status
+    view["message"] = message
+    return render_template(template_name, **ctx, **view)
+
+
+# ============================================================================
+# Insert — CHANGED: handles replay for FAILED inserts
+# ============================================================================
+
 @app.route("/insert", methods=["GET", "POST"])
 def insert_page():
     user = _require_auth()
     if not isinstance(user, dict):
-        return user  # Redirect to login
+        return user
 
     ctx = _base_context()
     ctx["user"] = user
 
+    default_data = '{"customer_id": 99999, "name": "Alice", "email": "alice@example.com"}'
+
+    # Replay: only for FAILED inserts
+    replay_id = request.args.get("replay", "").strip()
+    if replay_id:
+        try:
+            all_history = get_history(limit=200)
+            match = next(
+                (e for e in all_history if str(e.get("id")) == replay_id), None
+            )
+            if (
+                match
+                and match.get("query_payload")
+                and match.get("operation") == "insert"
+                and match.get("status") == "FAILED"
+            ):
+                payload = match["query_payload"]
+                # query_payload is stored as {"data": {...}}
+                data_part = payload.get("data", payload)
+                default_data = json.dumps(data_part, indent=2)
+        except Exception:
+            pass
+
     view = {
         "page_title": "Insert",
-        "data_json": '{"customer_id": 99999, "name": "Alice", "email": "alice@example.com"}',
+        "data_json": default_data,
         "status": "",
         "message": "",
         "routing_json": "",
@@ -1697,16 +1788,24 @@ def insert_page():
             view["message"] = str(exc)
             return render_template("insert.html", **ctx, **view)
 
+        ok, err = _validate_payload_strict(ctx.get("meta"), data,
+                                           operation_label="Insert payload")
+        if not ok:
+            return _strict_fail(view, ctx, "insert.html", "FAILED", err)
+
         query = {"operation": "insert", "data": data}
         start_time = time.time()
         result = tc.execute(query)
         duration_ms = (time.time() - start_time) * 1000
+
         if result["success"]:
             view["status"] = "SUCCESS"
             view["message"] = "Insert completed"
             routing = (result.get("data") or {}).get("routing")
             if routing:
-                view["routing_json"] = json.dumps(_strip_internal(routing), indent=2, ensure_ascii=True)
+                view["routing_json"] = json.dumps(
+                    _strip_internal(routing), indent=2, ensure_ascii=True
+                )
         else:
             view["status"] = "FAILED"
             msg = result.get("message", "Operation failed.")
@@ -1715,8 +1814,13 @@ def insert_page():
             view["message"] = msg
 
         try:
-            log_query("insert", view["status"], view["message"], duration_ms,
-                      _strip_internal({"data": data}), 1 if result["success"] else 0, _client_session_id(), request.remote_addr, user.get("username"), user.get("role"))
+            log_query(
+                "insert", view["status"], view["message"], duration_ms,
+                _strip_internal({"data": data}),
+                1 if result["success"] else 0,
+                _client_session_id(), request.remote_addr,
+                user.get("username"), user.get("role"),
+            )
             update_session_activity(_client_session_id())
         except Exception:
             pass
@@ -1725,46 +1829,84 @@ def insert_page():
     return render_template("insert.html", **ctx, **view)
 
 
+# ============================================================================
+# Update — CHANGED: handles replay for all updates
+# ============================================================================
+
 @app.route("/update", methods=["GET", "POST"])
 def update_page():
     user = _require_auth()
     if not isinstance(user, dict):
-        return user  # Redirect to login
+        return user
 
     ctx = _base_context()
     ctx["user"] = user
 
+    default_where = '{"customer_id": 99999}'
+    default_data  = '{"name": "Alice Updated"}'
+    default_entity = ""
+
+    # Replay: always allowed for update
+    replay_id = request.args.get("replay", "").strip()
+    if replay_id:
+        try:
+            all_history = get_history(limit=200)
+            match = next(
+                (e for e in all_history if str(e.get("id")) == replay_id), None
+            )
+            if match and match.get("query_payload") and match.get("operation") == "update":
+                payload = match["query_payload"]
+                # query_payload stored as {"where": {...}, "data": {...}}
+                where_part  = payload.get("where", {})
+                data_part   = payload.get("data", {})
+                entity_part = payload.get("entity", "")
+                default_where  = json.dumps(where_part, indent=2)
+                default_data   = json.dumps(data_part, indent=2)
+                default_entity = entity_part or ""
+        except Exception:
+            pass
+
     view = {
         "page_title": "Update",
-        "entity": "",
-        "where_json": '{"customer_id": 99999}',
-        "data_json": '{"name": "Alice Updated"}',
+        "entity": default_entity,
+        "where_json": default_where,
+        "data_json": default_data,
         "status": "",
         "message": "",
         "routing_json": "",
     }
 
     if request.method == "POST" and ctx["meta"]:
-        entity = request.form.get("entity", "").strip()
+        entity    = request.form.get("entity", "").strip()
         raw_where = request.form.get("where_json", "").strip()
-        raw_data = request.form.get("data_json", "").strip()
+        raw_data  = request.form.get("data_json", "").strip()
 
         if entity:
             fmeta = (ctx["meta"].get("fields", {}) if ctx.get("meta") else {}).get(entity)
             if not fmeta or fmeta.get("type") not in ("array", "object"):
                 entity = ""
 
-        view["entity"] = entity
+        view["entity"]     = entity
         view["where_json"] = _safe_json_text(raw_where, view["where_json"])
-        view["data_json"] = _safe_json_text(raw_data, view["data_json"])
+        view["data_json"]  = _safe_json_text(raw_data,  view["data_json"])
 
         try:
             where = loads_strict_json(raw_where)
-            data = loads_strict_json(raw_data)
+            data  = loads_strict_json(raw_data)
         except ValueError as exc:
-            view["status"] = "FAILED"
+            view["status"]  = "FAILED"
             view["message"] = str(exc)
             return render_template("update.html", **ctx, **view)
+
+        ok_w, err_w = _validate_payload_strict(ctx.get("meta"), where,
+                                               operation_label="Update where")
+        if not ok_w:
+            return _strict_fail(view, ctx, "update.html", "FAILED", err_w)
+
+        ok_d, err_d = _validate_payload_strict(ctx.get("meta"), data,
+                                               operation_label="Update data")
+        if not ok_d:
+            return _strict_fail(view, ctx, "update.html", "FAILED", err_d)
 
         query = {"operation": "update", "where": where, "data": data}
         if entity:
@@ -1775,11 +1917,13 @@ def update_page():
         duration_ms = (time.time() - start_time) * 1000
 
         if result["success"]:
-            view["status"] = "SUCCESS"
+            view["status"]  = "SUCCESS"
             view["message"] = "Update completed"
             routing = (result.get("data") or {}).get("routing")
             if routing:
-                view["routing_json"] = json.dumps(_strip_internal(routing), indent=2, ensure_ascii=True)
+                view["routing_json"] = json.dumps(
+                    _strip_internal(routing), indent=2, ensure_ascii=True
+                )
         else:
             view["status"] = "FAILED"
             msg = result.get("message", "Operation failed.")
@@ -1788,8 +1932,13 @@ def update_page():
             view["message"] = msg
 
         try:
-            log_query("update", view["status"], view["message"], duration_ms,
-                      _strip_internal({"where": where, "data": data}), 1 if result["success"] else 0, _client_session_id(), request.remote_addr, user.get("username"), user.get("role"))
+            log_query(
+                "update", view["status"], view["message"], duration_ms,
+                _strip_internal({"where": where, "data": data}),
+                1 if result["success"] else 0,
+                _client_session_id(), request.remote_addr,
+                user.get("username"), user.get("role"),
+            )
             update_session_activity(_client_session_id())
         except Exception:
             pass
@@ -1798,11 +1947,15 @@ def update_page():
     return render_template("update.html", **ctx, **view)
 
 
+# ============================================================================
+# Delete — no replay (unchanged logic)
+# ============================================================================
+
 @app.route("/delete", methods=["GET", "POST"])
 def delete_page():
     user = _require_auth()
     if not isinstance(user, dict):
-        return user  # Redirect to login
+        return user
 
     ctx = _base_context()
     ctx["user"] = user
@@ -1816,18 +1969,23 @@ def delete_page():
     }
 
     if request.method == "POST" and ctx["meta"]:
-        entity = request.form.get("entity", "").strip()
+        entity    = request.form.get("entity", "").strip()
         raw_where = request.form.get("where_json", "").strip()
 
-        view["entity"] = entity
+        view["entity"]     = entity
         view["where_json"] = _safe_json_text(raw_where, view["where_json"])
 
         try:
             where = loads_strict_json(raw_where)
         except ValueError as exc:
-            view["status"] = "FAILED"
+            view["status"]  = "FAILED"
             view["message"] = str(exc)
             return render_template("delete.html", **ctx, **view)
+
+        ok_w, err_w = _validate_payload_strict(ctx.get("meta"), where,
+                                               operation_label="Delete where")
+        if not ok_w:
+            return _strict_fail(view, ctx, "delete.html", "FAILED", err_w)
 
         query = {"operation": "delete", "where": where}
         if entity:
@@ -1838,7 +1996,7 @@ def delete_page():
         duration_ms = (time.time() - start_time) * 1000
 
         if result["success"]:
-            view["status"] = "SUCCESS"
+            view["status"]  = "SUCCESS"
             view["message"] = "Delete completed"
         else:
             view["status"] = "FAILED"
@@ -1848,8 +2006,13 @@ def delete_page():
             view["message"] = msg
 
         try:
-            log_query("delete", view["status"], view["message"], duration_ms,
-                      _strip_internal({"where": where}), 1 if result["success"] else 0, _client_session_id(), request.remote_addr, user.get("username"), user.get("role"))
+            log_query(
+                "delete", view["status"], view["message"], duration_ms,
+                _strip_internal({"where": where}),
+                1 if result["success"] else 0,
+                _client_session_id(), request.remote_addr,
+                user.get("username"), user.get("role"),
+            )
             update_session_activity(_client_session_id())
         except Exception:
             pass
@@ -1857,6 +2020,10 @@ def delete_page():
 
     return render_template("delete.html", **ctx, **view)
 
+
+# ============================================================================
+# Reliability Tests
+# ============================================================================
 
 @app.route("/reliability-test", methods=["GET", "POST"])
 def reliability_test_page():
@@ -1877,97 +2044,102 @@ def reliability_test_page():
     }
 
     if request.method == "POST":
-      if not ctx["meta"]:
-        view["status"] = "FAILED"
-        view["message"] = "Metadata is missing or invalid JSON. Re-run schema registration/ingestion."
-        return render_template("reliability_test.html", **ctx, **view)
+        if not ctx["meta"]:
+            view["status"] = "FAILED"
+            view["message"] = "Metadata is missing or invalid JSON."
+            return render_template("reliability_test.html", **ctx, **view)
 
-      selected_group = str(request.form.get("test_group", "A")).upper()
-      race_rounds_raw = request.form.get("race_rounds", "4").strip()
-      parallel_inserts_raw = request.form.get("parallel_inserts", "8").strip()
-      stop_on_failure = request.form.get("stop_on_failure") == "1"
+        selected_group       = str(request.form.get("test_group", "A")).upper()
+        race_rounds_raw      = request.form.get("race_rounds", "4").strip()
+        parallel_inserts_raw = request.form.get("parallel_inserts", "8").strip()
+        stop_on_failure      = request.form.get("stop_on_failure") == "1"
 
-      race_rounds = _parse_positive_int(race_rounds_raw, 4)
-      parallel_inserts = _parse_positive_int(parallel_inserts_raw, 8)
+        race_rounds      = _parse_positive_int(race_rounds_raw, 4)
+        parallel_inserts = _parse_positive_int(parallel_inserts_raw, 8)
 
-      view["race_rounds"] = str(race_rounds)
-      view["parallel_inserts"] = str(parallel_inserts)
-      view["stop_on_failure"] = stop_on_failure
+        view["race_rounds"]      = str(race_rounds)
+        view["parallel_inserts"] = str(parallel_inserts)
+        view["stop_on_failure"]  = stop_on_failure
 
-      if selected_group not in group_map:
-        view["status"] = "FAILED"
-        view["message"] = "Unknown test group selected. Use one of the listed categories."
-        return render_template("reliability_test.html", **ctx, **view)
+        if selected_group not in group_map:
+            view["status"]  = "FAILED"
+            view["message"] = "Unknown test group selected."
+            return render_template("reliability_test.html", **ctx, **view)
 
-      view["selected_group"] = selected_group
-      view["selected_group_title"] = group_map[selected_group]["title"]
+        view["selected_group"]       = selected_group
+        view["selected_group_title"] = group_map[selected_group]["title"]
 
-      global_key = ctx["meta"].get("global_key") if ctx.get("meta") else None
-      if not global_key:
-        view["status"] = "FAILED"
-        view["message"] = "Metadata missing global_key."
-        return render_template("reliability_test.html", **ctx, **view)
+        global_key = ctx["meta"].get("global_key") if ctx.get("meta") else None
+        if not global_key:
+            view["status"]  = "FAILED"
+            view["message"] = "Metadata missing global_key."
+            return render_template("reliability_test.html", **ctx, **view)
 
-      runner_probe = TransactionCoordinator()
-      sql_ok, mongo_ok = runner_probe._check_backends()
-      if not (sql_ok and mongo_ok):
-        view["status"] = "FAILED"
-        view["message"] = (
-          "Backends unavailable for reliability tests "
-          f"(sql_available={sql_ok}, mongo_available={mongo_ok})."
-        )
-        return render_template("reliability_test.html", **ctx, **view)
+        runner_probe = TransactionCoordinator()
+        sql_ok, mongo_ok = runner_probe._check_backends()
+        if not (sql_ok and mongo_ok):
+            view["status"]  = "FAILED"
+            view["message"] = (
+                f"Backends unavailable "
+                f"(sql_available={sql_ok}, mongo_available={mongo_ok})."
+            )
+            return render_template("reliability_test.html", **ctx, **view)
 
-      opts = SimpleNamespace(race_rounds=race_rounds, parallel_inserts=parallel_inserts)
-      tests = group_map[selected_group]["tests"]
-      failures = 0
-      stopped_early = False
+        opts     = SimpleNamespace(race_rounds=race_rounds, parallel_inserts=parallel_inserts)
+        tests    = group_map[selected_group]["tests"]
+        failures = 0
+        stopped_early = False
 
-      for test_name, test_fn in tests:
-        try:
-          runner = TransactionCoordinator()
-          test_fn(runner, global_key, opts)
-          view["results"].append({"name": test_name, "status": "PASS", "detail": "OK"})
-        except Exception as exc:
-          failures += 1
-          view["results"].append({"name": test_name, "status": "FAIL", "detail": str(exc)})
-          if stop_on_failure:
-            stopped_early = True
-            break
+        for test_name, test_fn in tests:
+            try:
+                runner = TransactionCoordinator()
+                test_fn(runner, global_key, opts)
+                view["results"].append({"name": test_name, "status": "PASS", "detail": "OK"})
+            except Exception as exc:
+                failures += 1
+                view["results"].append({"name": test_name, "status": "FAIL", "detail": str(exc)})
+                if stop_on_failure:
+                    stopped_early = True
+                    break
 
-      executed = len(view["results"])
-      passed = executed - failures
-      if failures == 0:
-        view["status"] = "SUCCESS"
-        view["message"] = f"{view['selected_group_title']} tests passed ({passed}/{executed})."
-      else:
-        view["status"] = "FAILED"
-        if stopped_early:
-          view["message"] = (
-            f"{view['selected_group_title']} tests stopped after first failure "
-            f"({passed}/{executed} passed)."
-          )
+        executed = len(view["results"])
+        passed   = executed - failures
+        if failures == 0:
+            view["status"]  = "SUCCESS"
+            view["message"] = f"{view['selected_group_title']} tests passed ({passed}/{executed})."
         else:
-          view["message"] = f"{view['selected_group_title']} tests failed ({passed}/{executed} passed)."
+            view["status"] = "FAILED"
+            if stopped_early:
+                view["message"] = (
+                    f"{view['selected_group_title']} stopped after first failure "
+                    f"({passed}/{executed} passed)."
+                )
+            else:
+                view["message"] = (
+                    f"{view['selected_group_title']} tests failed ({passed}/{executed} passed)."
+                )
 
     return render_template("reliability_test.html", **ctx, **view)
 
 
-# UPDATED - Extra 2: Active users in sessions
+# ============================================================================
+# Sessions
+# ============================================================================
+
 @app.route("/sessions", methods=["GET", "POST"])
 def sessions_page():
     user = _require_auth()
     if not isinstance(user, dict):
-        return user  # Redirect to login
+        return user
 
     client_id = _client_session_id()
     start_session(client_id, user.get("username"), user.get("role"))
 
-    session_data = get_session(client_id)
+    session_data  = get_session(client_id)
     recent_queries = get_history(limit=5)
-    mongo_status = not _mongo_unreachable()
-    buf_count = _buf_count()
-    stg_count = _staging_count()
+    mongo_status  = not _mongo_unreachable()
+    buf_count     = _buf_count()
+    stg_count     = _staging_count()
 
     ctx = _base_context()
     ctx["user"] = user
@@ -1980,21 +2152,27 @@ def sessions_page():
         except Exception:
             all_sessions = []
 
+        all_users_list = get_all_users()
         ctx.update({
             "all_sessions": all_sessions,
+            "all_users":    all_users_list,
             "is_developer": True,
         })
 
     ctx.update({
-        "page_title": "Active Sessions",
-        "session_data": session_data,
+        "page_title":     "Active Sessions",
+        "session_data":   session_data,
         "recent_queries": recent_queries,
-        "mongo_status": mongo_status,
-        "buffer_count": buf_count,
-        "staging_count": stg_count,
+        "mongo_status":   mongo_status,
+        "buffer_count":   buf_count,
+        "staging_count":  stg_count,
     })
     return render_template("sessions.html", **ctx)
 
+
+# ============================================================================
+# Users
+# ============================================================================
 
 @app.route("/users", methods=["GET", "POST"])
 def users_page():
@@ -2007,34 +2185,36 @@ def users_page():
     ctx = _base_context()
     ctx["user"] = user
     ctx["create_user_message"] = ""
-    ctx["create_user_error"] = ""
+    ctx["create_user_error"]   = ""
     ctx["manage_user_message"] = ""
-    ctx["manage_user_error"] = ""
+    ctx["manage_user_error"]   = ""
 
     if request.method == "POST":
         action = request.form.get("action", "create_user")
+
         if action == "create_user":
-            new_username = request.form.get("new_username", "").strip()
-            new_password = request.form.get("new_password", "").strip()
-            confirm_password = request.form.get("confirm_password", "").strip()
-            new_role = request.form.get("new_role", "user")
+            new_username      = request.form.get("new_username", "").strip()
+            new_password      = request.form.get("new_password", "").strip()
+            confirm_password  = request.form.get("confirm_password", "").strip()
+            new_role          = request.form.get("new_role", "user")
 
             if not new_username or not new_password:
                 ctx["create_user_error"] = "Username and password are required."
             elif new_password != confirm_password:
                 ctx["create_user_error"] = "Passwords do not match."
             elif len(new_password) < 6:
-                ctx["create_user_error"] = "Password must be at least 6 characters long."
+                ctx["create_user_error"] = "Password must be at least 6 characters."
             else:
                 success, message = register_user(new_username, new_password, new_role)
                 if success:
                     ctx["create_user_message"] = message
                 else:
                     ctx["create_user_error"] = message
+
         elif action == "update_user":
             edit_username = request.form.get("edit_username", "").strip()
             edit_password = request.form.get("edit_password", "").strip()
-            edit_role = request.form.get("edit_role", "user")
+            edit_role     = request.form.get("edit_role", "user")
 
             if not edit_username:
                 ctx["manage_user_error"] = "Select a user to update."
@@ -2047,12 +2227,13 @@ def users_page():
                     ctx["manage_user_message"] = message
                 else:
                     ctx["manage_user_error"] = message
+
         elif action == "delete_user":
             delete_username = request.form.get("edit_username", "").strip()
             if not delete_username:
                 ctx["manage_user_error"] = "Select a user to delete."
             elif delete_username == user.get("username"):
-                ctx["manage_user_error"] = "You cannot delete your own account while logged in."
+                ctx["manage_user_error"] = "You cannot delete your own account."
             else:
                 success, message = delete_user(delete_username)
                 if success:
@@ -2067,25 +2248,29 @@ def users_page():
     all_users = get_all_users()
     ctx.update({
         "page_title": "Users",
-        "all_users": all_users,
+        "all_users":  all_users,
         "is_developer": True,
     })
     return render_template("users.html", **ctx)
 
 
+# ============================================================================
+# Query History
+# ============================================================================
+
 @app.get("/query-history")
 def query_history_page():
     user = _require_auth()
     if not isinstance(user, dict):
-        return user  # Redirect to login
+        return user
 
     all_history = get_history(limit=100)
     history = [h for h in all_history if h.get("username") == user["username"]]
     ctx = _base_context()
     ctx["user"] = user
     ctx.update({
-        "page_title": "Query History",
-        "history": history,
+        "page_title":  "Query History",
+        "history":     history,
         "total_count": len(history),
     })
     return render_template("query_history.html", **ctx)
@@ -2102,10 +2287,10 @@ def api_history():
     return {"history": history, "total_count": len(history)}
 
 
-# Removed: Clear History route
+# ============================================================================
+# Exports
+# ============================================================================
 
-
-# NEW - Extra 7: Export CSV Route
 @app.get("/export/entities/<entity_name>/csv")
 def export_entity_csv(entity_name: str):
     import csv
@@ -2117,15 +2302,13 @@ def export_entity_csv(entity_name: str):
 
     meta = ctx["meta"]
     try:
-        query = {"operation": "read", "fields": ["*"], "where": {}}
+        query      = {"operation": "read", "fields": ["*"], "where": {}}
         raw_results = execute_read(query, meta)
-        cleaned = _strip_internal(raw_results)
+        cleaned    = _strip_internal(raw_results)
         if not isinstance(cleaned, list) or not cleaned:
             return "No data found", 404
 
-        records = [r for r in cleaned if isinstance(r, dict)]
-
-        # Get all keys
+        records   = [r for r in cleaned if isinstance(r, dict)]
         key_union = set()
         for rec in records:
             key_union.update(rec.keys())
@@ -2135,36 +2318,25 @@ def export_entity_csv(entity_name: str):
         ) + sorted(k for k in key_union if k != global_key)
 
         output = io.StringIO()
-        writer = csv.DictWriter(
-            output,
-            fieldnames=fieldnames,
-            extrasaction="ignore"
-        )
+        writer = csv.DictWriter(output, fieldnames=fieldnames, extrasaction="ignore")
         writer.writeheader()
         for rec in records:
-            # Flatten arrays/dicts to string for CSV
             flat = {}
             for k in fieldnames:
                 v = rec.get(k)
-                if isinstance(v, (list, dict)):
-                    flat[k] = json.dumps(v)
-                else:
-                    flat[k] = v
+                flat[k] = json.dumps(v) if isinstance(v, (list, dict)) else v
             writer.writerow(flat)
 
         output.seek(0)
         return Response(
             output.getvalue(),
             mimetype="text/csv",
-            headers={
-                "Content-Disposition": f"attachment; filename={entity_name}.csv"
-            }
+            headers={"Content-Disposition": f"attachment; filename={entity_name}.csv"},
         )
     except Exception as e:
         return f"Export failed: {e}", 500
 
 
-# NEW - Extra 7: Export JSON Route
 @app.get("/export/query/json")
 def export_query_json():
     ctx = _base_context()
@@ -2172,55 +2344,50 @@ def export_query_json():
         return "Schema not registered", 400
 
     try:
-        query = {"operation": "read", "fields": ["*"], "where": {}}
+        query       = {"operation": "read", "fields": ["*"], "where": {}}
         raw_results = execute_read(query, ctx["meta"])
-        cleaned = _strip_internal(raw_results)
+        cleaned     = _strip_internal(raw_results)
         return Response(
             json.dumps(cleaned, indent=2, ensure_ascii=True),
             mimetype="application/json",
-            headers={
-                "Content-Disposition": "attachment; filename=query_results.json"
-            }
+            headers={"Content-Disposition": "attachment; filename=query_results.json"},
         )
     except Exception as e:
         return f"Export failed: {e}", 500
 
+
+# ============================================================================
+# Records Browser
+# ============================================================================
+
 @app.get("/records")
 def records_page():
-    """
-    Unified records browser: all records across entities, with search + pagination.
-    """
     user = _require_auth()
     if not isinstance(user, dict):
-        return user  # Redirect to login
+        return user
 
     ctx = _base_context()
     ctx["user"] = user
     if not ctx["meta"]:
         return render_template("records.html", **ctx, error="Schema not registered.")
 
-    meta = ctx["meta"]
+    meta       = ctx["meta"]
     global_key = meta.get("global_key", "id")
 
-    # Pagination params
     try:
         page = int(request.args.get("page", 1))
     except ValueError:
         page = 1
-    per_page = 25  # You can tune this
-    offset = (page - 1) * per_page
-
-    # Search param
-    search = (request.args.get("search", "") or "").strip().lower()
+    per_page = 25
+    offset   = (page - 1) * per_page
+    search   = (request.args.get("search", "") or "").strip().lower()
 
     try:
-        # Read all records (you can optimize later with backend paging if available)
-        query = {"operation": "read", "fields": ["*"], "where": {}}
+        query       = {"operation": "read", "fields": ["*"], "where": {}}
         raw_results = execute_read(query, meta)
-        cleaned = _strip_internal(raw_results)
+        cleaned     = _strip_internal(raw_results)
         records_all = [r for r in cleaned if isinstance(r, dict)] if isinstance(cleaned, list) else []
 
-        # Build column list (union of all keys across records)
         key_union = set()
         for rec in records_all:
             key_union.update(rec.keys())
@@ -2228,33 +2395,28 @@ def records_page():
             [global_key] if global_key in key_union else []
         ) + sorted(k for k in key_union if k != global_key)
 
-        # Apply search (client-side logic but we filter server-side here for simplicity)
         if search:
-            filtered = []
-            for rec in records_all:
-                text_blob = " ".join(str(v) for v in rec.values()).lower()
-                if search in text_blob:
-                    filtered.append(rec)
-            records_all = filtered
+            records_all = [
+                rec for rec in records_all
+                if search in " ".join(str(v) for v in rec.values()).lower()
+            ]
 
         total_count = len(records_all)
         total_pages = max(1, (total_count + per_page - 1) // per_page)
-
-        # Slice for current page
-        records_page = records_all[offset : offset + per_page]
+        records_page_slice = records_all[offset: offset + per_page]
 
         ctx.update({
-            "page_title": "All Records",
-            "records": records_page,
-            "columns": columns,
-            "global_key": global_key,
-            "search": search,
-            "page": page,
-            "per_page": per_page,
+            "page_title":  "All Records",
+            "records":     records_page_slice,
+            "columns":     columns,
+            "global_key":  global_key,
+            "search":      search,
+            "page":        page,
+            "per_page":    per_page,
             "total_count": total_count,
             "total_pages": total_pages,
-            "has_prev": page > 1,
-            "has_next": page < total_pages,
+            "has_prev":    page > 1,
+            "has_next":    page < total_pages,
         })
         return render_template("records.html", **ctx)
 
@@ -2262,7 +2424,11 @@ def records_page():
         ctx.update({"error": f"Failed to load records: {e}"})
         return render_template("records.html", **ctx)
 
+
+# ============================================================================
+# Entry Point
+# ============================================================================
+
 if __name__ == "__main__":
     print("Dashboard running at http://localhost:5001")
-    print("(Keep main.py running for CRUD backend — or use standalone mode)")
     socketio.run(app, host="0.0.0.0", port=5001, debug=False)

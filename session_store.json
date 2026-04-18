@@ -15,6 +15,22 @@
       "query_count": 0,
       "username": "heet",
       "user_role": "user"
+    },
+    "a22f8d58-de49-468c-be05-5503fd4bd9ce": {
+      "session_id": "bb1282cd-37f3-4c18-9ba5-70ec997e0a58",
+      "started_at": "2026-04-18T07:47:50.046625",
+      "last_active": "2026-04-18T07:47:50.046625",
+      "query_count": 0,
+      "username": "admin",
+      "user_role": "developer"
+    },
+    "84f94898-0768-4d2d-96c6-6da33a034f60": {
+      "session_id": "95c54909-85c4-4511-892f-aefd2c7b0306",
+      "started_at": "2026-04-18T09:14:55.185122",
+      "last_active": "2026-04-18T09:22:18.187254",
+      "query_count": 2,
+      "username": "admin",
+      "user_role": "developer"
     }
   }
 }

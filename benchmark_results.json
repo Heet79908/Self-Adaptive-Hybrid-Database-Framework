@@ -1,37 +1,37 @@
 {
-  "timestamp": "2026-04-17T19:37:50.921293",
+  "timestamp": "2026-04-18T09:27:23.239744",
   "version": "2.1",
   "metadata_loaded": true,
   "metadata_overhead": {
-    "metadata_load_ms": 0.29670199946849607,
-    "field_lookup_ms": 0.0003825997846433893,
-    "wildcard_expand_ms": 0.0077399994188454
+    "metadata_load_ms": 0.43218000006163493,
+    "field_lookup_ms": 0.0004278000124031678,
+    "wildcard_expand_ms": 0.004451999993762001
   },
   "coordination_overhead": {
-    "framework_insert_ms": 181.27740000127233,
-    "direct_sql_insert_ms": 18.628599999647122,
-    "direct_mongo_insert_ms": 6.6507100011222064,
-    "coordination_overhead_ms": 155.998090000503,
-    "coordination_overhead_pct": 617.1
+    "framework_insert_ms": 187.46860999963246,
+    "direct_sql_insert_ms": 16.41918000041187,
+    "direct_mongo_insert_ms": 6.556109999837645,
+    "coordination_overhead_ms": 164.49331999938295,
+    "coordination_overhead_pct": 716.0
   },
-  "ingestion_latency": 194.27489500048978,
+  "ingestion_latency": 193.2623450002211,
   "logical_query": {
-    "single_record_by_pk": 85.6149400009599,
-    "all_records": 182.8062000015052,
-    "specific_fields": 20.9091199998511
+    "single_record_by_pk": 82.24730000001728,
+    "all_records": 267.23046000006434,
+    "specific_fields": 9.287480000421056
   },
   "direct_sql": {
-    "single_record_by_pk": 0.21312000098987482,
-    "all_records": 1.6332800034433603,
-    "update_latency": 17.398470001353417
+    "single_record_by_pk": 0.22007000025041634,
+    "all_records": 0.926179999805754,
+    "update_latency": 15.888860000086424
   },
   "direct_mongo": {
-    "single_doc_by_pk": 2.9544500015617814,
-    "all_docs": 8.344459999352694,
-    "update_latency": 3.1124799985263962
+    "single_doc_by_pk": 2.226399999744899,
+    "all_docs": 7.818179999594577,
+    "update_latency": 2.843209999446117
   },
   "framework_update": {
-    "update_latency": 588.7552199987113
+    "update_latency": 631.1169900000095
   },
   "throughput": {
     "read_load_curve": {
@@ -43,15 +43,15 @@
         200
       ],
       "ops_per_sec": [
-        6,
-        6,
-        7,
-        6,
-        6
+        4,
+        4,
+        4,
+        4,
+        4
       ]
     },
-    "writes_per_second": 5,
-    "reads_per_second": 6
+    "writes_per_second": 4,
+    "reads_per_second": 4
   },
   "distribution": {
     "SQL": 7,
