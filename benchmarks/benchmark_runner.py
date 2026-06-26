@@ -17,6 +17,14 @@ Output:
     - charts/coordination_overhead.png
 """
 
+import os
+import sys
+
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+
+from hybrid_db.paths import BENCHMARK_REPORT_FILE, CHARTS_DIR, METADATA_BACKUP, METADATA_FILE, MONGO_DB_NAME, MONGO_URI, RESULTS_FILE, SQLITE_FILE
 import json
 import os
 import shutil
@@ -37,22 +45,14 @@ except ImportError:
 
 from pymongo import MongoClient
 
-from transaction_coordinator import TransactionCoordinator
-from read_operation import execute_read
-from classification import _main_table_name
+from hybrid_db.transaction_coordinator import TransactionCoordinator
+from hybrid_db.read_operation import execute_read
+from hybrid_db.classification import _main_table_name
 
 # ============================================================================
 # Constants
 # ============================================================================
 
-METADATA_FILE = "metadata_store.json"
-METADATA_BACKUP = "metadata_store_benchmark_backup.json"
-SQLITE_FILE = "hybrid_db.db"
-MONGO_URI = "mongodb://localhost:27017"
-MONGO_DB_NAME = "hybrid_db"
-CHARTS_DIR = "charts"
-RESULTS_FILE = "benchmark_results.json"
-REPORT_FILE = "benchmark_report.md"
 
 
 # ============================================================================
@@ -728,7 +728,7 @@ def benchmark_throughput_under_load(meta: dict) -> Dict[str, Any]:
         elapsed = time.perf_counter() - start
         ops = int(batch / elapsed) if elapsed > 0 else 0
         read_ops_per_sec.append(ops)
-        print(f"    {batch:>4} reads  → {ops:>5} ops/sec")
+        print(f"    {batch:>4} reads  -> {ops:>5} ops/sec")
 
     results["read_load_curve"] = {
         "batch_sizes": batch_sizes,
@@ -1106,10 +1106,10 @@ def generate_markdown_report(results: Dict, timestamp: str):
 - `charts/coordination_overhead.png`
 """
 
-    with open(REPORT_FILE, "w", encoding="utf-8") as f:
+    with open(BENCHMARK_REPORT_FILE, "w", encoding="utf-8") as f:
         f.write(report)
 
-    print(f"\n[INFO] Report saved to {REPORT_FILE}")
+    print(f"\n[INFO] Report saved to {BENCHMARK_REPORT_FILE}")
 
 
 # ============================================================================
@@ -1166,7 +1166,7 @@ def run_benchmarks():
     print("=" * 70)
     print(f"\nFiles written:")
     print(f"  {RESULTS_FILE}")
-    print(f"  {REPORT_FILE}")
+    print(f"  {BENCHMARK_REPORT_FILE}")
     print(f"  charts/latency_comparison.png")
     print(f"  charts/throughput_under_load.png")
     print(f"  charts/data_distribution.png")

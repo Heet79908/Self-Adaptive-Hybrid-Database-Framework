@@ -1,3 +1,4 @@
+from hybrid_db.paths import SCHEMA_FILE
 import json
 import os
 import sqlite3
@@ -6,14 +7,13 @@ from datetime import datetime, timezone
 from copy import deepcopy
 from typing import Any
 
-from classification import _main_table_name
-from audit_store import touch_updated, upsert_created
-from delete_operation import execute_delete
-from insert_operation import flatten, validate
-from read_operation import execute_read
+from .classification import _main_table_name
+from .audit_store import touch_updated, upsert_created
+from .delete_operation import execute_delete
+from .insert_operation import flatten, validate
+from .read_operation import execute_read
 
 
-SCHEMA_FILE = "schema.json"
 
 
 class TransactionCoordinator:
@@ -804,7 +804,7 @@ class TransactionCoordinator:
             migrated_fields: list[str] = []
             if not query.get("_skip_reclassify", False):
                 try:
-                    from reclassify_migrate import check_and_migrate
+                    from .reclassify_migrate import check_and_migrate
 
                     meta, migrated_fields = check_and_migrate(meta)
                 except Exception as exc:
@@ -995,7 +995,7 @@ class TransactionCoordinator:
                 merged_record[global_key] = gk_val
             else:
                 # Non-entity update: reuse existing merge helper.
-                from update_operation import build_merged_record
+                from .update_operation import build_merged_record
 
                 merged_record = build_merged_record(old_records[0], query, meta)
 
@@ -1058,7 +1058,7 @@ class TransactionCoordinator:
 
             migrated_fields: list[str] = []
             try:
-                from reclassify_migrate import check_and_migrate
+                from .reclassify_migrate import check_and_migrate
 
                 meta, migrated_fields = check_and_migrate(meta)
             except Exception as exc:
@@ -1222,7 +1222,7 @@ class TransactionCoordinator:
 
             if snapshot:
                 try:
-                    from reclassify_migrate import check_and_migrate
+                    from .reclassify_migrate import check_and_migrate
 
                     meta, _ = check_and_migrate(meta)
                 except Exception as exc:

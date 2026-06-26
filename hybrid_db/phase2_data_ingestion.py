@@ -30,18 +30,17 @@ Run:
     python phase2_data_ingestion.py
 """
 
+from hybrid_db.paths import BUFFER_FILE, METADATA_FILE, SCHEMA_FILE
 import json
 import os
 import sys
 import requests
 from datetime import datetime, timezone
 
-METADATA_FILE  = "metadata_store.json"
-SCHEMA_FILE    = "schema.json"
 STREAM_BASE    = "http://127.0.0.1:8000/record"
 DEFAULT_COUNT  = 100
 
-from buffer_store import (
+from .buffer_store import (
     staging_load   as load_buffer,
     staging_save   as save_buffer,
     BUFFER_FILE,

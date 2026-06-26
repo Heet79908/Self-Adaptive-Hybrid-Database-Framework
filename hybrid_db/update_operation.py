@@ -40,25 +40,22 @@ Run
     python update_operation.py '{"operation":"update","where":{...},"data":{...}}'
 """
 
+from hybrid_db.paths import METADATA_FILE, MONGO_DB_NAME, MONGO_URI, SQLITE_FILE
 import json
 import os
 import sys
 import sqlite3
 
-from classification  import _main_table_name
-from read_operation  import execute_read
-from delete_operation import execute_delete
-from insert_operation import (
+from .classification import _main_table_name
+from .read_operation import execute_read
+from .delete_operation import execute_delete
+from .insert_operation import (
     execute_insert,
     flatten,
     _coerce,
     _check_not_null,
 )
 
-METADATA_FILE = "metadata_store.json"
-SQLITE_FILE   = "hybrid_db.db"
-MONGO_URI     = "mongodb://localhost:27017"
-MONGO_DB_NAME = "hybrid_db"
 
 
 # ---------------------------------------------------------------------------
@@ -473,7 +470,7 @@ def execute_update(query: dict, meta: dict):
     # ── Post-update: reclassify + migrate once (delete+insert already ran
     #    their own checks, but update does one authoritative pass here) ────
     try:
-        from reclassify_migrate import check_and_migrate
+        from .reclassify_migrate import check_and_migrate
         meta, _ = check_and_migrate(meta)
     except Exception as exc:
         print(f"  [WARN] Reclassification check failed: {exc}")

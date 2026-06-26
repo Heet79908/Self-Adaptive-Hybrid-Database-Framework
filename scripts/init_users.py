@@ -8,7 +8,7 @@ import sys
 import os
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from query_history_store import register_user
+from hybrid_db.query_history_store import register_user
 
 def main():
     print("Initializing database dashboard...")

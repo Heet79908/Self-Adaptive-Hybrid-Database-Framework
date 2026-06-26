@@ -25,11 +25,12 @@ Entry point
     meta, migrated = check_and_migrate(meta)   # migrated = list of field names moved
 """
 
+from hybrid_db.paths import METADATA_FILE, MONGO_DB_NAME, MONGO_URI, SQLITE_FILE
 import json
 import os
 import sqlite3
 
-from classification import (
+from .classification import (
     _main_table_name,
     _classify_entity,
     _propagate,
@@ -40,15 +41,11 @@ from classification import (
     PRIMITIVE_TYPES,
 )
 
-METADATA_FILE = "metadata_store.json"
-from buffer_store import (
+from .buffer_store import (
     load_buffer       as _buf_load,
     save_buffer       as _buf_save,
     find_records      as _buf_find,
 )
-SQLITE_FILE   = "hybrid_db.db"
-MONGO_URI     = "mongodb://localhost:27017"
-MONGO_DB_NAME = "hybrid_db"
 
 SQL_TYPE_MAP = {
     "int":     "INTEGER",

@@ -14,21 +14,18 @@ Run:
     python db_init.py
 """
 
+from hybrid_db.paths import METADATA_FILE, MONGO_DB_NAME, MONGO_URI, SQLITE_FILE
 import json
 import os
 import sys
 import sqlite3
 
-from classification import _main_table_name
+from .classification import _main_table_name
 
-METADATA_FILE = "metadata_store.json"
-from buffer_store import (
+from .buffer_store import (
     staging_load           as _stg_load,
     flush_staging_to_mongo as _flush_staging,
 )
-SQLITE_FILE   = "hybrid_db.db"
-MONGO_URI     = "mongodb://localhost:27017"
-MONGO_DB_NAME = "hybrid_db"
 
 # Map schema types -> SQLite column types
 SQL_TYPE_MAP = {
@@ -193,7 +190,7 @@ def setup_mongo(meta: dict):
     print(f"  Database : {MONGO_DB_NAME}")
 
     # Derive names before attempting connection so they're always available
-    from classification import _main_table_name
+    from .classification import _main_table_name
     main_collection = _main_table_name(global_key)
     ref_top         = [f for f in ref_fields if "." not in f]
 

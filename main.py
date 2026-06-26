@@ -22,29 +22,36 @@ import sys
 import sqlite3
 import requests
 from datetime import datetime, timezone
-from strict_json import loads_strict_json
+from hybrid_db.strict_json import loads_strict_json
+from hybrid_db.paths import (
+    BUFFER_FILE,
+    METADATA_FILE,
+    MONGO_DB_NAME,
+    MONGO_URI,
+    SCHEMA_FILE,
+    SQLITE_FILE,
+)
 
 # ── Pipeline phases ─────────────────────────────────────────────────────────
-from phase1_schema_registration import build_metadata
+from hybrid_db.phase1_schema_registration import build_metadata
 
-from phase2_data_ingestion import (
+from hybrid_db.phase2_data_ingestion import (
     process_record,
     _update_constraints_from_data,
 )
-from buffer_store import (
+from hybrid_db.buffer_store import (
     # Staging (local file) — used during ingestion
     staging_load        as _load_buffer,
     staging_save        as _save_buffer,
     staging_count       as _staging_count,
     staging_clear       as _staging_clear,
-    BUFFER_FILE,
     # Persistent (MongoDB) — used after DB Init and for CRUD
     count               as _buf_count,
     clear               as _buf_clear,
     flush_staging_to_mongo as _flush_staging,
 )
 
-from classification import (
+from hybrid_db.classification import (
     phase3_field_analysis,
     phase4_classify,
     phase5_key_management,
@@ -52,7 +59,7 @@ from classification import (
     _main_table_name,
 )
 
-from db_init import (
+from hybrid_db.db_init import (
     setup_sqlite,
     setup_mongo,
     insert_sql,
@@ -60,9 +67,9 @@ from db_init import (
 )
 
 # ── CRUD operations ──────────────────────────────────────────────────────────
-from read_operation   import execute_read
-from transaction_coordinator import TransactionCoordinator
-from audit_store import clear_store as _clear_audit_store
+from hybrid_db.read_operation import execute_read
+from hybrid_db.transaction_coordinator import TransactionCoordinator
+from hybrid_db.audit_store import clear_store as _clear_audit_store
 
 tc = TransactionCoordinator()
 
@@ -70,11 +77,6 @@ tc = TransactionCoordinator()
 # Constants
 # ---------------------------------------------------------------------------
 
-SCHEMA_FILE   = "schema.json"
-METADATA_FILE = "metadata_store.json"
-SQLITE_FILE   = "hybrid_db.db"
-MONGO_URI     = "mongodb://localhost:27017"
-MONGO_DB_NAME = "hybrid_db"
 STREAM_BASE   = "http://127.0.0.1:8000/record"
 DEFAULT_COUNT = 100
 
@@ -273,7 +275,7 @@ def _run_db_init(meta: dict):
     sql_tables               = setup_sqlite(meta)
     main_collection, ref_top = setup_mongo(meta)
 
-    from buffer_store import staging_load as _stg_load, flush_staging_to_mongo as _flush
+    from hybrid_db.buffer_store import staging_load as _stg_load, flush_staging_to_mongo as _flush
     staging = _stg_load()
     records = staging.get("records", [])
 

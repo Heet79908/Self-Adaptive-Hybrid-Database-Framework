@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import random
 import sys
 import time
@@ -8,7 +9,11 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Callable
 
-from transaction_coordinator import TransactionCoordinator
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+
+from hybrid_db.transaction_coordinator import TransactionCoordinator
 
 
 class TestFailure(Exception):

@@ -8,14 +8,13 @@ Run:
     python phase1_schema_registration.py
 """
 
+from hybrid_db.paths import METADATA_FILE, SCHEMA_FILE
 from typing import Any
 import json
 import os
 import sys
 from datetime import datetime, timezone
 
-METADATA_FILE = "metadata_store.json"
-SCHEMA_FILE   = "schema.json"
 
 
 # ---------------------------------------------------------------------------

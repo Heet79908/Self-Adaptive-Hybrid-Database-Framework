@@ -44,11 +44,11 @@ Run:
     python classification.py
 """
 
+from hybrid_db.paths import METADATA_FILE
 import json
 import os
 import sys
 
-METADATA_FILE      = "metadata_store.json"
 AVG_SIZE_THRESHOLD = 5      # avg array elements per record; above this -> reference
 FREQ_RARE          = 0.10    # < 10%  ->  Buffer
 FREQ_SQL           = 0.50    # > 50%  ->  SQL

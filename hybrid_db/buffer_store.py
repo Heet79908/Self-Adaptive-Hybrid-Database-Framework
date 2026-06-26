@@ -33,6 +33,7 @@ Transition
 
 """
 
+from hybrid_db.paths import BUFFER_FILE, MONGO_DB_NAME, MONGO_URI
 import json
 import os
 
@@ -40,10 +41,7 @@ import os
 # Configuration
 # ─────────────────────────────────────────────────────────────────────────────
 
-BUFFER_FILE   = "buffer.json"        # staging layer (local file)
 
-MONGO_URI     = "mongodb://localhost:27017"
-MONGO_DB_NAME = "hybrid_db"
 BUFFER_COLL   = "buffer"             # persistent layer (MongoDB collection)
 
 

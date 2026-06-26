@@ -26,20 +26,17 @@ Run
     python read_operation.py '{"operation":"read",...}'  # inline JSON arg
 """
 
+from hybrid_db.paths import METADATA_FILE, MONGO_DB_NAME, MONGO_URI, SQLITE_FILE
 import json
 import os
 import sys
 import sqlite3
 from collections import defaultdict
 
-from classification import _main_table_name
-from audit_store import get_entries
+from .classification import _main_table_name
+from .audit_store import get_entries
 
-METADATA_FILE = "metadata_store.json"
-from buffer_store import find_records as _buf_find
-SQLITE_FILE   = "hybrid_db.db"
-MONGO_URI     = "mongodb://localhost:27017"
-MONGO_DB_NAME = "hybrid_db"
+from .buffer_store import find_records as _buf_find
 AUDIT_FIELDS = ("created_at", "last_updated_at")
 
 

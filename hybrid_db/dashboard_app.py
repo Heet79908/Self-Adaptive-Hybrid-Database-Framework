@@ -1,4 +1,4 @@
-﻿import json
+import json
 import os
 import time
 import uuid
@@ -9,7 +9,8 @@ from flask import Flask, g, make_response, redirect, render_template, request, R
 from flask_socketio import SocketIO
 from jinja2 import DictLoader
 
-from reliability_test_runner import (
+from hybrid_db.paths import METADATA_FILE
+from tests.reliability_test_runner import (
   test_api_contract_rolled_back_flag,
   test_atomic_delete_mongo_fail_restores_sql,
   test_atomic_insert_mongo_fail_no_residue,
@@ -23,11 +24,11 @@ from reliability_test_runner import (
   test_isolation_parallel_unique_inserts,
   test_isolation_update_delete_race,
 )
-from read_operation import execute_read
-from transaction_coordinator import TransactionCoordinator
-from strict_json import loads_strict_json
+from .read_operation import execute_read
+from .transaction_coordinator import TransactionCoordinator
+from .strict_json import loads_strict_json
 import time
-from query_history_store import (
+from .query_history_store import (
     get_session,
     start_session,
     delete_session,
@@ -46,7 +47,6 @@ from query_history_store import (
 
 tc = TransactionCoordinator()
 
-METADATA_FILE = "metadata_store.json"
 
 INTERNAL_KEYS = {
     "_id",
@@ -193,7 +193,7 @@ def _mongo_unreachable() -> bool:
 
 def _buf_count() -> int:
     try:
-        from buffer_store import count as buffer_count_func
+        from .buffer_store import count as buffer_count_func
         return buffer_count_func()
     except Exception:
         return 0
@@ -201,7 +201,7 @@ def _buf_count() -> int:
 
 def _staging_count() -> int:
     try:
-        from buffer_store import staging_count as staging_count_func
+        from .buffer_store import staging_count as staging_count_func
         return staging_count_func()
     except Exception:
         return 0

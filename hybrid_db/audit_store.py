@@ -1,8 +1,8 @@
+from hybrid_db.paths import AUDIT_FILE
 import json
 import os
 from typing import Any
 
-AUDIT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "record_audit_store.json")
 
 
 def _load_store() -> dict:

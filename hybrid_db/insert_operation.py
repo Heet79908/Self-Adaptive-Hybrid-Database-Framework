@@ -31,6 +31,7 @@ Run
     python insert_operation.py '{"operation":"insert","data":{...}}'
 """
 
+from hybrid_db.paths import METADATA_FILE, MONGO_DB_NAME, MONGO_URI, SCHEMA_FILE, SQLITE_FILE
 import json
 import os
 import sys
@@ -39,15 +40,10 @@ from copy import deepcopy
 from collections import defaultdict
 from datetime import datetime, timezone
 
-from classification import _main_table_name
-from read_operation import execute_read
+from .classification import _main_table_name
+from .read_operation import execute_read
 
-METADATA_FILE = "metadata_store.json"
-SCHEMA_FILE   = "schema.json"
-from buffer_store import append_record as _buf_append
-SQLITE_FILE   = "hybrid_db.db"
-MONGO_URI     = "mongodb://localhost:27017"
-MONGO_DB_NAME = "hybrid_db"
+from .buffer_store import append_record as _buf_append
 
 
 # ---------------------------------------------------------------------------
@@ -809,7 +805,7 @@ def execute_insert(query: dict, meta: dict, _skip_validation: bool = False) -> b
     # ── Post-insert: reclassify + migrate if thresholds shifted ──────────
     if success:
         try:
-            from reclassify_migrate import check_and_migrate
+            from .reclassify_migrate import check_and_migrate
             meta, _ = check_and_migrate(meta)
         except Exception as exc:
             print(f"  [WARN] Reclassification check failed: {exc}")

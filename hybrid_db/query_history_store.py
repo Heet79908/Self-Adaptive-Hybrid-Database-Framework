@@ -1,12 +1,10 @@
+from hybrid_db.paths import HISTORY_FILE, SESSION_FILE, USERS_FILE
 import json
 import os
 import uuid
 from datetime import datetime, timedelta
 import hashlib
 
-HISTORY_FILE = "query_history.json"
-SESSION_FILE = "session_store.json"
-USERS_FILE = "users.json"
 
 # Helper function to get current UTC time as ISO format
 def _current_utc_time():

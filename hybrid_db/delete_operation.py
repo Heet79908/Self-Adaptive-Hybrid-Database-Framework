@@ -44,24 +44,21 @@ Run
     python delete_operation.py '{"operation":"delete","where":{"customer_id":99999}}'
 """
 
+from hybrid_db.paths import METADATA_FILE, MONGO_DB_NAME, MONGO_URI, SQLITE_FILE
 import json
 import os
 import sys
 import sqlite3
 
-from classification import _main_table_name
+from .classification import _main_table_name
 
-METADATA_FILE = "metadata_store.json"
-from buffer_store import (
+from .buffer_store import (
     remove_records    as _buf_remove,
     find_records      as _buf_find,
     save_buffer       as _buf_save,
     load_buffer       as _buf_load,
     update_records_func as _buf_update_func,
 )
-SQLITE_FILE   = "hybrid_db.db"
-MONGO_URI     = "mongodb://localhost:27017"
-MONGO_DB_NAME = "hybrid_db"
 
 
 # ---------------------------------------------------------------------------
@@ -610,7 +607,7 @@ def execute_delete(query: dict, meta: dict, _auto_confirm: bool = False) -> bool
         success = _execute_field_delete(field, meta, _auto_confirm)
         if success:
             try:
-                from reclassify_migrate import check_and_migrate
+                from .reclassify_migrate import check_and_migrate
                 meta, _ = check_and_migrate(meta)
             except Exception as exc:
                 print(f"  [WARN] Reclassification check failed: {exc}")
@@ -661,7 +658,7 @@ def execute_delete(query: dict, meta: dict, _auto_confirm: bool = False) -> bool
         success = len([e for e in agg["errors"] if not e.startswith("Mongo")]) == 0
         if success:
             try:
-                from reclassify_migrate import check_and_migrate
+                from .reclassify_migrate import check_and_migrate
                 meta, _ = check_and_migrate(meta)
             except Exception as exc:
                 print(f"  [WARN] Reclassification check failed: {exc}")
@@ -718,7 +715,7 @@ def execute_delete(query: dict, meta: dict, _auto_confirm: bool = False) -> bool
 
         if success:
             try:
-                from reclassify_migrate import check_and_migrate
+                from .reclassify_migrate import check_and_migrate
                 meta, _ = check_and_migrate(meta)
             except Exception as exc:
                 print(f"  [WARN] Reclassification check failed: {exc}")
@@ -768,7 +765,7 @@ def execute_delete(query: dict, meta: dict, _auto_confirm: bool = False) -> bool
 
         if success:
             try:
-                from reclassify_migrate import check_and_migrate
+                from .reclassify_migrate import check_and_migrate
                 meta, _ = check_and_migrate(meta)
             except Exception as exc:
                 print(f"  [WARN] Reclassification check failed: {exc}")

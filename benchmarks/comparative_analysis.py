@@ -14,6 +14,14 @@ Output:
     - charts/comparative_throughput.png
 """
 
+import os
+import sys
+
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+
+from hybrid_db.paths import CHARTS_DIR, COMPARATIVE_REPORT_FILE, RESULTS_FILE
 import json
 import os
 from datetime import datetime
@@ -25,9 +33,6 @@ except ImportError:
     plt_available = False
     print("Warning: matplotlib not installed. Install with: pip install matplotlib")
 
-RESULTS_FILE = "benchmark_results.json"
-REPORT_FILE  = "comparative_analysis.md"
-CHARTS_DIR   = "charts"
 
 
 # ============================================================================
@@ -527,10 +532,10 @@ Charts generated:
 - `charts/comparative_throughput.png`
 """
 
-    with open(REPORT_FILE, "w", encoding="utf-8") as f:
+    with open(COMPARATIVE_REPORT_FILE, "w", encoding="utf-8") as f:
         f.write(report)
 
-    print(f"\n[INFO] Comparative analysis saved to {REPORT_FILE}")
+    print(f"\n[INFO] Comparative analysis saved to {COMPARATIVE_REPORT_FILE}")
 
 
 # ============================================================================
@@ -561,7 +566,7 @@ def run_comparative_analysis():
     print("COMPARATIVE ANALYSIS COMPLETE")
     print("=" * 70)
     print("\nFiles written:")
-    print(f"  {REPORT_FILE}")
+    print(f"  {COMPARATIVE_REPORT_FILE}")
     print(f"  charts/comparative_read_latency.png")
     print(f"  charts/comparative_update_latency.png")
     print(f"  charts/overhead_breakdown.png")
